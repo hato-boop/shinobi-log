@@ -77,9 +77,6 @@ select,input[type=text],input[type=number],textarea{padding:8px;border:1px solid
 .tdot{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:2px}
 .tline{width:2px;height:20px;background:var(--line);margin-left:12px}
 .tnode.locked{opacity:.45}.tnode.locked .tdot{background:var(--muted)}
-.qopt{display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
-.progress{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:10px 0}
-.progress i{display:block;height:100%;background:var(--accent)}
 label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
 label.f input,label.f select,label.f textarea{width:100%;margin-top:3px;color:var(--ink)}
 .pin{cursor:pointer}
@@ -96,6 +93,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--chip)}
 input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--accent)}
+.jutsu{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:var(--card);content-visibility:auto;contain-intrinsic-size:auto 150px}
+.jutsu h3{font-size:15.5px;margin:0 0 5px;letter-spacing:.04em}
+.jmeta{display:flex;flex-wrap:wrap;gap:4px;margin:5px 0}
+.jusers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jusers button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:12px}
+.jfilter select{max-width:100%}
 @media(max-width:390px){h1{font-size:17px}.grid{gap:7px}.char{padding:9px}}
 </style>
 </head>
@@ -103,7 +106,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <header>
  <div class="hrow">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#18181B"/><path d="M32 14a18 18 0 1 1-18 18 14 14 0 1 0 14-14 10 10 0 1 1-10 10 6.5 6.5 0 1 0 6.5-6.5" fill="none" stroke="#F7F5F0" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="3.4" fill="#C8372D"/></svg>
-  <div><h1>SHINOBI LOG</h1><div class="sub">忍界年表・名鑑・継承 / PWA v2.0</div></div>
+  <div><h1>SHINOBI LOG</h1><div class="sub">忍界年表・名鑑・忍術 / PWA v3.0</div></div>
   <button class="iconbtn" aria-label="検索" onclick="focusSearch()">⌕</button>
   <button class="iconbtn" aria-label="設定" onclick="openSettings()">⚙</button>
  </div>
@@ -409,20 +412,173 @@ const TREES={
   {title:"塵遁（血継淘汰）",nodes:[["無（二代目土影）",54],["オオノキ（三代目土影）",46]]},
   {title:"体質系（尸骨脈・水化・双魔）",nodes:[["君麻呂（尸骨脈）",22],["左近・右近（双魔の攻）",21],["鬼灯水月（水化の術）",36]]}]}
 };
-const QUESTIONS=[
-{q:"週末の過ごし方で一番しっくりくるのは？",o:[["体を動かして汗を流す","fire","front"],["一人でじっくり考える","water","tactician"],["友達とワイワイ過ごす","wind","support"],["新しい場所を探検する","lightning","stealth"]]},
-{q:"チームで課題に取り組むとき、自然と担う役割は？",o:[["先頭に立って引っ張る","fire","front"],["全体を見て計画を立てる","earth","tactician"],["困っている人をフォローする","water","medic"],["裏方で情報を集める","wind","stealth"]]},
-{q:"ピンチのとき、まず何をする？",o:[["直感で即行動","lightning","front"],["状況を分析してから動く","water","tactician"],["仲間に声をかけて連携する","earth","support"],["気配を消して様子を見る","wind","stealth"]]},
-{q:"大切にしている言葉に近いのは？",o:[["諦めないこと","fire","front"],["冷静な判断","water","tactician"],["仲間との絆","earth","support"],["自由であること","wind","stealth"]]},
-{q:"得意だと思うのは？",o:[["瞬発力と勢い","lightning","front"],["記憶力と知識","earth","tactician"],["人の気持ちを読むこと","water","medic"],["細かい作業と正確さ","earth","stealth"]]},
-{q:"理想の休日の朝は？",o:[["早起きして運動","fire","front"],["本や動画で学ぶ","water","tactician"],["家族や友人と朝食","earth","support"],["静かな場所でぼーっとする","wind","medic"]]},
-{q:"競争の場面では？",o:[["真っ向勝負が燃える","fire","front"],["相手の弱点を突く","lightning","tactician"],["味方を勝たせる動きをする","water","support"],["目立たず確実に勝つ","earth","stealth"]]},
-{q:"新しいことを始めるときは？",o:[["まずやってみる","wind","front"],["調べてから始める","water","tactician"],["誰かと一緒に始める","fire","support"],["道具や環境を整えてから","earth","medic"]]},
-{q:"疲れたときの回復法は？",o:[["美味しいものを食べる","fire","front"],["睡眠をしっかり取る","earth","medic"],["好きな音楽や映像に浸る","water","support"],["自然の中でリセット","wind","stealth"]]},
-{q:"将来の自分に期待するのは？",o:[["誰かを守れる強さ","fire","front"],["誰にも負けない専門性","lightning","tactician"],["信頼される存在","earth","support"],["自由に生きる力","wind","stealth"]]}
+const JUTSU_CATS=["忍術","体術","幻術","医療忍術","仙術","時空間忍術","封印術","血継限界","神術"];
+const JUTSU_RANKS=["S","A","B","C","D","E","秘伝"];
+function jt(name,cat,elem,rank,debut,users,desc){return{name,cat,elem,rank,debut,users,desc};}
+const JUTSU=[
+jt("変化の術","忍術",[],"E",1,[["iruka",1],["naruto",1],["sakura",1]],"姿を別の人物や物に変える基本忍術。潜入や撹乱に使われる。"),
+jt("分身の術","忍術",[],"E",1,[["iruka",1],["sakura",1]],"実体のない分身を生む基本忍術。"),
+jt("影分身の術","忍術",[],"B",1,[["naruto",1],["kakashi",13],["konohamaru",47],["boruto",73]],"チャクラを分けて実体のある分身を作る。経験も本体へ戻る。"),
+jt("多重影分身の術","忍術",[],"A",1,[["naruto",1],["kakashi",59],["konohamaru",73]],"影分身を大量に生む禁術級の術。膨大なチャクラを要する。"),
+jt("おいろけの術","忍術",[],"D",1,[["naruto",1],["konohamaru",2]],"変化で相手の意表を突く撹乱用の術。"),
+jt("千年殺し","体術",[],"D",2,[["kakashi",2]],"急所を突いて相手を吹き飛ばす体術。"),
+jt("霧隠れの術","忍術",["水"],"D",2,[["zabuza",2],["mei",46]],"濃霧で視界を奪い、音を頼りに襲う暗殺術と組み合わせる。"),
+jt("水牢の術","忍術",["水"],"C",2,[["zabuza",2],["kisame",54]],"水の球に相手を閉じ込めて動きを封じる。"),
+jt("水遁・水龍弾の術","忍術",["水"],"B",2,[["zabuza",2],["kakashi",2],["tobirama",14],["mei",46]],"水を龍の形にして相手へ叩きつける。"),
+jt("水遁・大瀑布の術","忍術",["水"],"A",3,[["kakashi",3],["zabuza",3],["kisame",17]],"大量の水を渦巻かせて押し流す大規模な水遁。"),
+jt("魔鏡氷晶","血継限界",["風","水"],"秘伝",3,[["haku",3]],"氷の鏡の間を高速で移動し、四方から千本で襲う氷遁。"),
+jt("写輪眼","血継限界",["陰陽"],"秘伝",3,[["sasuke",3],["kakashi",4],["itachi",17],["sarada",73]],"動体視力、術の看破とコピー、幻術に長けるうちは一族の瞳術。"),
+jt("白眼","血継限界",["陰陽"],"秘伝",4,[["hinata",4],["neji",5],["hiashi",11],["himawari",73]],"ほぼ全方位の視界と経絡系を見通す日向一族の瞳術。"),
+jt("火遁・豪火球の術","忍術",["火"],"C",5,[["sasuke",5],["itachi",17],["fugaku",25],["sarada",73]],"口から大きな火球を放つうちは一族の基本術。"),
+jt("土遁・心中斬首の術","忍術",["土"],"D",7,[["kakashi",7]],"地中から相手を引きずり込み、首だけを残して拘束する。"),
+jt("火遁・鳳仙火の術","忍術",["火"],"C",8,[["sasuke",8],["itachi",43]],"複数の火球を散らして放ち、軌道を操る。"),
+jt("柔拳","体術",["陰陽"],"秘伝",9,[["hinata",9],["neji",9],["hiashi",11],["himawari",73]],"白眼で見た経絡系へチャクラを打ち込み、内臓やチャクラの流れを乱す。"),
+jt("影真似の術","忍術",["陰陽"],"秘伝",10,[["shikamaru",10],["shikaku",11],["shikadai",73]],"自分の影を相手の影につなぎ、動きを真似させる奈良一族の秘伝。"),
+jt("心転身の術","忍術",["陰陽"],"秘伝",10,[["ino",10],["fu_yamanaka",46],["inojin",73]],"精神を相手の体へ移して操る山中一族の秘伝。"),
+jt("倍化の術","忍術",["陰陽"],"秘伝",10,[["choji",10],["choza",11],["chocho",73]],"体の一部または全身を巨大化する秋道一族の秘伝。"),
+jt("肉弾戦車","体術",["陰陽"],"秘伝",10,[["choji",10],["choza",11]],"丸めた体を高速回転させて突進する。"),
+jt("寄壊蟲","忍術",[],"秘伝",10,[["shino",10]],"体内の蟲を操り、偵察やチャクラ吸収に使う油女一族の秘伝。"),
+jt("鎌鼬","忍術",["風"],"C",10,[["temari",10]],"大鉄扇で真空の刃を含む旋風を起こす。"),
+jt("砂縛柩","忍術",["風"],"秘伝",10,[["gaara",10],["shinki",74]],"砂で相手を包み込んで拘束する。"),
+jt("砂瀑送葬","忍術",["風"],"秘伝",10,[["gaara",10]],"砂に閉じ込めた相手へ一気に圧力をかける。"),
+jt("表蓮華","体術",[],"B",10,[["lee",10],["guy",54]],"相手を拘束したまま高速回転で地面へ叩きつける。"),
+jt("裏蓮華","体術",[],"A",10,[["lee",10]],"八門遁甲で身体能力を解放し、超高速の連撃を放つ。"),
+jt("八門遁甲","体術",[],"秘伝",10,[["lee",10],["guy",54],["dai",65]],"体内の制限を段階的に外して身体能力を引き上げる。反動も大きい。"),
+jt("八卦六十四掌","体術",["陰陽"],"秘伝",11,[["neji",11],["hinata",64]],"六十四の点穴を突き、相手のチャクラの流れを封じる。"),
+jt("回天","体術",["陰陽"],"秘伝",11,[["neji",11],["hiashi",14]],"全身からチャクラを放ちながら回転し、攻撃を弾く絶対防御。"),
+jt("牙通牙","体術",[],"秘伝",11,[["kiba",11]],"忍犬と共に高速回転して突進する犬塚一族の体術。"),
+jt("傀儡の術","忍術",[],"秘伝",11,[["kankuro",11],["sasori",28],["chiyo",28]],"チャクラの糸で傀儡を操り、毒や仕掛けで戦う。"),
+jt("火遁・龍火の術","忍術",["火"],"B",11,[["sasuke",11]],"糸や地形に沿わせて炎を一直線に走らせる。"),
+jt("涅槃精舎の術","幻術",["陰陽"],"A",11,[["kabuto",11]],"羽根の幻影と共に広範囲の相手を眠らせる。"),
+jt("口寄せの術","忍術",[],"C",12,[["naruto",12],["jiraiya",12],["kakashi",13],["orochimaru",14],["tsunade",19]],"契約した生物や道具を時空間を越えて呼び出す。"),
+jt("五行封印","封印術",[],"A",12,[["orochimaru",12],["jiraiya",12]],"五つの性質を用いてチャクラの流れを乱す封印。"),
+jt("千鳥","忍術",["雷"],"A",13,[["sasuke",13],["kakashi",13],["sarada",80]],"手に雷遁チャクラを集中させ、高速突進で貫く。"),
+jt("土遁・土流壁","忍術",["土"],"B",13,[["kakashi",13],["hiruzen",14],["yamato",32]],"地面から土の壁を起こして攻撃を防ぐ。"),
+jt("封邪法印","封印術",[],"A",13,[["kakashi",13]],"呪印などの力を抑え込む封印術。"),
+jt("穢土転生","忍術",[],"S",14,[["orochimaru",14],["kabuto",52],["tobirama",63]],"死者の魂を器に呼び戻し、操る禁術。"),
+jt("屍鬼封尽","封印術",[],"S",14,[["hiruzen",14],["minato",47]],"死神を呼び、術者の命と引き換えに対象の魂を封じる。"),
+jt("木遁・樹界降誕","血継限界",["土","水"],"秘伝",14,[["hashirama",14],["madara",59]],"一帯に巨大な樹木を生み出し、地形ごと制圧する木遁。"),
+jt("土遁・土流大河","忍術",["土"],"B",14,[["hiruzen",14]],"地面を泥の奔流に変えて相手を押し流す。"),
+jt("水遁・水陣壁","忍術",["水"],"B",14,[["tobirama",14],["darui",46],["kakashi",46]],"水の壁を張って炎などの攻撃を防ぐ。"),
+jt("月読","幻術",["陰陽"],"秘伝",17,[["itachi",17]],"万華鏡写輪眼で精神世界へ引き込み、時間感覚を操る幻術。"),
+jt("天照","血継限界",["火"],"秘伝",17,[["itachi",17],["sasuke",43]],"視線の先に消えない黒炎を生む万華鏡写輪眼の瞳術。"),
+jt("万華鏡写輪眼","血継限界",["陰陽"],"秘伝",17,[["itachi",17],["kakashi",29],["sasuke",43],["sarada",92]],"写輪眼の上位形態。使用者ごとに固有の瞳術を開く。"),
+jt("魔幻・樹縛殺","幻術",["陰陽"],"B",17,[["kurenai",17]],"木に縛られた幻覚を見せ、姿を消して襲う。"),
+jt("水遁・水鮫弾の術","忍術",["水"],"B",17,[["kisame",17]],"水を鮫の形にして相手へ突進させる。"),
+jt("掌仙術","医療忍術",["陰陽"],"A",19,[["tsunade",19],["kabuto",20],["rin",27],["sakura",28]],"手に集めたチャクラで傷や細胞の回復を促す医療忍術。"),
+jt("創造再生","医療忍術",["陰陽"],"S",19,[["tsunade",19]],"蓄えたチャクラで細胞分裂を促し、重傷を短時間で治す。"),
+jt("陰封印","封印術",["陰陽"],"S",19,[["tsunade",19],["sakura",64]],"額にチャクラを長期間蓄える封印。"),
+jt("怪力","体術",["陰陽"],"秘伝",19,[["tsunade",19],["sakura",28],["sarada",73]],"チャクラを一瞬で集めて放ち、破壊的な打撃を生む。"),
+jt("土遁・黄泉沼","忍術",["土"],"A",19,[["jiraiya",19]],"地面を巨大な泥沼に変えて相手を沈める。"),
+jt("螺旋丸","忍術",[],"A",20,[["naruto",20],["jiraiya",20],["minato",47],["konohamaru",47],["boruto",73],["koji",84]],"チャクラを球状に回転・圧縮して叩きつける。印を結ばずに使える。"),
+jt("魔笛・夢幻音鎖","幻術",["陰陽"],"B",21,[["tayuya",21]],"笛の音で幻術にかけ、動きを封じる。"),
+jt("早蕨の舞","血継限界",[],"秘伝",22,[["kimimaro",22]],"地面から無数の骨を突き出させる尸骨脈の術。"),
+jt("双升龍","忍術",[],"B",22,[["tenten",22]],"巻物から大量の忍具を呼び出して一斉に投げる。"),
+jt("風遁・大カマイタチの術","忍術",["風"],"B",23,[["temari",23]],"真空の刃を含む大きな旋風で広範囲を切り裂く。"),
+jt("影首縛りの術","忍術",["陰陽"],"秘伝",24,[["shikamaru",24]],"影を手の形にして相手の首を締める奈良一族の秘伝。"),
+jt("飛雷神の術","時空間忍術",[],"S",27,[["minato",27],["genma",64],["tobirama",65],["boruto",93]],"術式へ瞬時に移動する時空間忍術。"),
+jt("治活再生の術","医療忍術",["陰陽"],"A",28,[["sakura",28],["tsunade",28]],"患部の細胞を活性化させ、重傷の再生を促す。"),
+jt("細患抽出の術","医療忍術",["陰陽"],"B",28,[["sakura",28]],"体内の毒をチャクラで吸着して取り除く。"),
+jt("起爆粘土","血継限界",["土","雷"],"秘伝",28,[["deidara",28]],"手の口で練った粘土に爆遁チャクラを込め、生き物の形で爆発させる。"),
+jt("磁遁","血継限界",["風","土"],"秘伝",28,[["gaara",28],["rasa",54],["shinki",74],["ryu",96]],"磁力で砂・砂金・砂鉄などを自在に操る血継限界。"),
+jt("赤秘技・百機操演","忍術",[],"秘伝",29,[["sasori",29]],"百体の傀儡を同時に操る傀儡術の奥義。"),
+jt("白秘技・近松十人衆","忍術",[],"秘伝",29,[["chiyo",29]],"十体の傀儡を連携させて戦う傀儡術の奥義。"),
+jt("神威","時空間忍術",["陰陽"],"秘伝",30,[["kakashi",30],["obito",63]],"空間を歪めて対象を異空間へ送る、または自身を透過させる万華鏡写輪眼の瞳術。"),
+jt("雷切","忍術",["雷"],"S",30,[["kakashi",30]],"千鳥を極めた貫通特化の雷遁。雷をも切るという名を持つ。"),
+jt("超獣偽画","忍術",["陰陽"],"秘伝",32,[["sai",32],["inojin",73]],"描いた獣に命を吹き込み、実体化させて操る。"),
+jt("木遁・四柱家の術","血継限界",["土","水"],"秘伝",32,[["yamato",32]],"木遁で家屋を即座に造る。"),
+jt("尾獣化","忍術",[],"秘伝",33,[["yugito",33],["killerb",42],["naruto",54]],"人柱力が尾獣の姿や力を顕現させる。"),
+jt("火遁・灰積焼","忍術",["火"],"B",35,[["asuma",35]],"高温の灰をまき散らし、火花で一気に燃焼させる。"),
+jt("火遁・頭刻苦","忍術",["火"],"B",35,[["kakuzu",35]],"小さな火種を地面に落とし、広範囲を火の海にする。"),
+jt("風遁・圧害","忍術",["風"],"B",35,[["kakuzu",35]],"高圧の風の塊を放ち、広範囲を吹き飛ばす。"),
+jt("雷遁・偽暗","忍術",["雷"],"B",35,[["kakuzu",35]],"鋭い雷の槍を複数放つ。"),
+jt("呪術・死司憑血","忍術",[],"秘伝",35,[["hidan",35]],"相手の血を取り込んで儀式を行い、自分の傷を相手へ移す。"),
+jt("地怨虞","忍術",[],"秘伝",35,[["kakuzu",35]],"体内の黒い糸と複数の心臓で肉体を保ち、性質変化を使い分ける秘伝。"),
+jt("八卦空掌","体術",["陰陽"],"秘伝",35,[["neji",35],["hinata",64]],"掌から圧縮した空気を放ち、離れた相手の急所を打つ。"),
+jt("千鳥流し","忍術",["雷"],"A",36,[["sasuke",36]],"全身や武器へ雷遁を流し、触れた相手を麻痺させる。"),
+jt("水化の術","血継限界",["水"],"秘伝",36,[["suigetsu",36],["gengetsu",54],["mangetsu",54]],"体を液体化して物理攻撃を受け流す鬼灯一族の秘伝。"),
+jt("影縫いの術","忍術",["陰陽"],"秘伝",38,[["shikamaru",38]],"影を縫い針のように伸ばして相手を刺し、動きを止める。"),
+jt("晶遁・結晶五角牢","血継限界",[],"秘伝",38,[["guren",38]],"物質を結晶化して閉じ込める晶遁。アニメ登場の術。"),
+jt("C4・迦楼羅","血継限界",["土","雷"],"秘伝",40,[["deidara",40]],"目に見えない微細な爆弾を吸い込ませ、体内から爆発させる。"),
+jt("仙人モード","仙術",[],"秘伝",41,[["jiraiya",41],["naruto",48],["kabuto",61],["mitsuki",94]],"自然エネルギーを取り込み、身体能力と術の威力を高める。"),
+jt("仙法・蛙鳴き","仙術",["陰陽"],"秘伝",41,[["jiraiya",41]],"蛙の合唱で聴覚から幻術にかけ、精神と肉体を封じる。"),
+jt("超大玉螺旋丸","忍術",[],"A",41,[["jiraiya",41],["naruto",54]],"螺旋丸を巨大化し、広範囲を削り取る。"),
+jt("神羅天征","血継限界",["陰陽"],"秘伝",41,[["nagato",41],["madara",59],["sasuke",67]],"斥力で周囲の物質や攻撃を弾き飛ばす輪廻眼の力。"),
+jt("輪廻眼","血継限界",["陰陽"],"秘伝",41,[["nagato",41],["madara",59],["sasuke",67]],"引力・斥力・生死など六道の力を司る瞳術。"),
+jt("風遁・螺旋丸","忍術",["風"],"A",42,[["naruto",42]],"螺旋丸に風の性質変化を加えた未完成形。"),
+jt("風遁・螺旋手裏剣","忍術",["風"],"S",42,[["naruto",42]],"風の刃をまとった螺旋丸。細胞単位で経絡系を断つ。"),
+jt("尾獣玉","忍術",[],"秘伝",42,[["killerb",42],["gyuki",42],["naruto",54],["kurama",60],["himawari",95]],"尾獣のチャクラを球状に圧縮して放つ破壊的な一撃。"),
+jt("須佐能乎","血継限界",["陰陽"],"秘伝",43,[["itachi",43],["sasuke",50],["madara",59],["kakashi",70]],"チャクラの巨人を具現化し、攻防一体で戦う万華鏡写輪眼の力。"),
+jt("火遁・豪龍火の術","忍術",["火"],"B",43,[["sasuke",43],["itachi",43]],"龍の頭の形をした火球を複数放つ。"),
+jt("麒麟","忍術",["雷"],"S",43,[["sasuke",43]],"自然の雷雲を操り、雷獣の形で落とす大技。"),
+jt("魔幻・枷杭の術","幻術",["陰陽"],"秘伝",43,[["itachi",43],["sasuke",50]],"杭で縛られた幻覚を見せて動きを封じる写輪眼の幻術。"),
+jt("八岐の術","忍術",[],"S",43,[["orochimaru",43]],"八つの頭を持つ巨大な白蛇を具現化する。"),
+jt("蟲玉","忍術",[],"秘伝",43,[["shino",43]],"大量の蟲で相手を包み込み、チャクラを吸わせる。"),
+jt("塵遁・原界剥離の術","血継限界",["土","風","火"],"秘伝",46,[["onoki",46],["muu",54]],"結界内の物質を分子レベルで分解する血継淘汰。"),
+jt("溶遁・溶怪の術","血継限界",["土","火"],"秘伝",46,[["mei",46]],"強酸性の溶岩を放ち、対象を溶かす溶遁。"),
+jt("沸遁・巧霧の術","血継限界",["水","火"],"秘伝",46,[["mei",46]],"酸性の霧で周囲を溶かす沸遁。"),
+jt("嵐遁・励挫鎖苛素","血継限界",["雷","水"],"秘伝",46,[["darui",46],["madara",66]],"誘導する光の雷を複数放つ嵐遁。"),
+jt("雷遁・黒斑差","忍術",["雷"],"B",46,[["darui",46]],"黒い雷を豹の形にして放つ。"),
+jt("心転傀儡呪印の術","忍術",["陰陽"],"秘伝",46,[["fu_yamanaka",46]],"人形に精神を移し、触れた相手と入れ替わる罠の術。"),
+jt("万象天引","血継限界",["陰陽"],"秘伝",47,[["nagato",47],["sasuke",67]],"引力で対象を引き寄せる輪廻眼の力。"),
+jt("地爆天星","封印術",["陰陽"],"秘伝",47,[["nagato",47],["madara",66],["sasuke",72]],"重力の核を作り、周囲の岩ごと対象を封じ込める。"),
+jt("四象封印","封印術",[],"秘伝",47,[["minato",47]],"うずまき一族に伝わる強力な封印術。"),
+jt("八卦封印","封印術",[],"秘伝",47,[["minato",47]],"四象封印を重ね、チャクラを漏らしながら封じる。"),
+jt("仙法・螺旋手裏剣","仙術",["風"],"S",48,[["naruto",48]],"仙術チャクラを込めた螺旋手裏剣。投擲して広範囲を切り裂く。"),
+jt("輪廻天生の術","忍術",["陰陽"],"秘伝",48,[["nagato",48],["obito",65]],"死者を蘇らせる輪廻眼の外道の力。術者の命を大きく削る。"),
+jt("イザナギ","幻術",["陰陽"],"秘伝",50,[["danzo",50],["obito",54],["madara",59]],"不利な現実を幻に変え、望む結果だけを現実にする写輪眼の禁術。"),
+jt("風遁・真空玉","忍術",["風"],"B",50,[["danzo",50]],"圧縮した空気の弾を連続で放つ。"),
+jt("裏四象封印","封印術",[],"S",50,[["danzo",50]],"術者の死と共に周囲のものを体内へ封じ込む。"),
+jt("金剛封鎖","封印術",[],"秘伝",53,[["kushina",53],["karin",65]],"チャクラの鎖を放ち、尾獣すら拘束するうずまき一族の力。"),
+jt("灼遁・過蒸殺","血継限界",["風","火"],"秘伝",54,[["pakura",54]],"熱球に触れた相手の水分を蒸発させる灼遁。"),
+jt("爆遁・地雷拳","血継限界",["土","雷"],"秘伝",54,[["gari",54]],"拳に爆遁を込め、触れた相手を爆発させる。"),
+jt("蒸危暴威","忍術",["水"],"秘伝",54,[["gengetsu",54]],"水と油でできた分身が膨張と蒸気爆発を繰り返す。"),
+jt("水遁・大鮫弾の術","忍術",["水"],"A",54,[["kisame",54]],"相手のチャクラを吸収して大きくなる巨大な鮫を放つ。"),
+jt("水遁・水牢鮫踊りの術","忍術",["水"],"A",54,[["kisame",54]],"巨大な水球を作り、その中で鮫のように泳いで襲う。"),
+jt("水遁・泡沫の術","忍術",["水"],"秘伝",54,[["utakata",54]],"シャボン玉に爆発や酸などの性質を持たせる。"),
+jt("水遁・水鏡の術","忍術",["水"],"秘伝",54,[["yagura",54]],"水の鏡から相手と同じ姿と術を映し出す。"),
+jt("水遁・硬渦水刃","忍術",["水"],"秘伝",54,[["gengetsu",54]],"指先から高圧の水を弾丸のように放つ。"),
+jt("神の紙者の術","忍術",[],"秘伝",54,[["konan",54]],"海を割り、膨大な起爆札で対象を包んで爆発させる。"),
+jt("昼虎","体術",[],"秘伝",54,[["guy",54]],"八門遁甲・驚門で放つ、虎の形をした空気圧の砲撃。"),
+jt("朝孔雀","体術",[],"秘伝",54,[["guy",54],["lee",64]],"超高速の拳で空気を摩擦させ、炎の孔雀のような連打を放つ。"),
+jt("九尾チャクラモード","忍術",[],"秘伝",54,[["naruto",54]],"九尾のチャクラを全身にまとい、速度と感知能力を高める。"),
+jt("別天神","幻術",["陰陽"],"秘伝",55,[["danzo",50],["shisui",55],["itachi",55]],"気づかれずに相手の意思を書き換える最強クラスの幻術。"),
+jt("霊化の術","時空間忍術",[],"S",57,[["dan",57]],"魂を肉体から離し、相手に憑依して操る。"),
+jt("木遁・木龍の術","血継限界",["土","水"],"秘伝",59,[["hashirama",59],["madara",59]],"巨大な木の龍で相手を拘束し、チャクラを吸収する。"),
+jt("仙法・木遁・真数千手","仙術",["土","水"],"秘伝",59,[["hashirama",59]],"無数の腕を持つ巨大な木像を呼び出す木遁の奥義。"),
+jt("永遠の万華鏡写輪眼","血継限界",["陰陽"],"秘伝",59,[["madara",59],["sasuke",62]],"肉親の万華鏡を移植して得る、失明しない万華鏡写輪眼。"),
+jt("仙法・白激の術","仙術",[],"秘伝",61,[["kabuto",61]],"光と音の振動で視覚・聴覚を奪い、動きを封じる。"),
+jt("イザナミ","幻術",["陰陽"],"秘伝",61,[["itachi",61]],"同じ感覚の繰り返しを精神に刻み、無限のループへ閉じ込める幻術。"),
+jt("飛雷神導雷","時空間忍術",[],"S",63,[["minato",63]],"結界で巨大な攻撃を受け止め、術式のある場所へ転送する。"),
+jt("百豪の術","医療忍術",["陰陽"],"S",64,[["sakura",64],["tsunade",64]],"陰封印のチャクラを解放し、傷を自動で治しながら戦う。"),
+jt("求道玉","忍術",["陰陽"],"秘伝",65,[["obito",65],["madara",66],["naruto",67]],"全ての性質変化を含む黒い球。触れたものを消し去る。"),
+jt("五遁大連弾の術","忍術",["火","風","雷","土","水"],"S",67,[["hiruzen",67]],"五つの性質変化を同時に放つ大規模な複合忍術。"),
+jt("六道仙人モード","仙術",["陰陽"],"秘伝",67,[["naruto",67]],"六道の力を宿し、求道玉や全性質の力を扱う形態。"),
+jt("陰陽遁","忍術",["陰陽"],"秘伝",67,[["naruto",67],["hagoromo",67]],"無から形を作り、形に命を吹き込む六道の力。"),
+jt("天手力","時空間忍術",["陰陽"],"秘伝",67,[["sasuke",67]],"自分と対象の位置を瞬時に入れ替える輪廻眼の瞳術。"),
+jt("夕象","体術",[],"秘伝",68,[["guy",68]],"八門遁甲・死門で空気を圧縮し、五速の連撃を放つ。"),
+jt("夜ガイ","体術",[],"秘伝",68,[["guy",68]],"死門の全てを込めた蹴り。空間を歪めるほどの速度を誇る。"),
+jt("無限月読","幻術",["陰陽"],"秘伝",69,[["madara",69],["kaguya",69]],"月へ瞳術を映し、全人類を夢の世界へ閉じ込める。"),
+jt("黄泉比良坂","時空間忍術",[],"秘伝",69,[["kaguya",69],["sasuke",93]],"空間に裂け目を開き、異空間や離れた場所へ移動する。"),
+jt("輪廻写輪眼","血継限界",["陰陽"],"秘伝",69,[["kaguya",69],["madara",69]],"輪廻眼と写輪眼を併せ持つ額の瞳。無限月読の要。"),
+jt("六道・地爆天星","封印術",["陰陽"],"秘伝",70,[["naruto",70],["sasuke",70],["hagoromo",70]],"陰と陽の印で対象を核にし、巨大な天体として封じる。"),
+jt("神威雷切","忍術",["雷"],"S",70,[["kakashi",70]],"神威の力をまとった雷切。触れた部分を異空間へ送る。"),
+jt("浄眼","血継限界",["陰陽"],"秘伝",73,[["boruto",73]],"ボルトの右目に宿る謎の瞳。異空間や負のチャクラを視る。"),
+jt("火遁・豪炎の術","忍術",["火"],"B",73,[["konohamaru",73]],"炎を渦巻かせて放つ火遁。"),
+jt("砂鉄","血継限界",["風","土"],"秘伝",74,[["shinki",74],["ryu",96]],"磁遁で砂鉄を操り、攻防一体の武器にする。"),
+jt("消える螺旋丸","忍術",["雷"],"A",75,[["boruto",75]],"雷の性質変化で投げた螺旋丸が見えなくなる。"),
+jt("楔","神術",[],"秘伝",80,[["boruto",80],["kawaki",80],["jigen",82],["code",84]],"大筒木の情報が刻まれた印。解凍が進むと能力と肉体が変化する。"),
+jt("少名毘古那","神術",[],"秘伝",82,[["jigen",82],["isshiki",86],["kawaki",89]],"自分や無生物を瞬時に縮小・復元する神術。"),
+jt("大黒天","神術",[],"秘伝",86,[["isshiki",86],["kawaki",89]],"時が止まった異空間へ物体を収納し、瞬時に呼び出す神術。"),
+jt("重粒子モード","忍術",[],"秘伝",86,[["naruto",86],["kurama",86]],"ナルトと九喇嘛のチャクラを融合させ、命を燃やして力を得る形態。"),
+jt("千里眼","神術",[],"秘伝",87,[["eida",87]],"生まれた時から現在までのあらゆる場所と出来事を視る神術。"),
+jt("爪痕","神術",[],"秘伝",87,[["code",87],["jura",93],["matsuri",94],["ryu",96]],"爪痕を付けた場所同士を移動できる神術。"),
+jt("反射","神術",[],"秘伝",88,[["daemon",88]],"殺意を向けた相手へ、その攻撃の結果を反射する神術。"),
+jt("全能","神術",[],"秘伝",92,[["eida",92]],"人々の認識や世界の理を書き換える神術。"),
+jt("螺旋丸「渦彦」","忍術",["風"],"秘伝",93,[["boruto",93]],"地球の自転の力を取り込み、相手の平衡感覚を奪い続ける螺旋丸。")
 ];
 const LS="shinobi-log-v1";
-let S={vol:72,tab:"dex",affil:"すべて",gen:"すべて",elem:"すべて",kekkei:"すべて",dexLimit:48,q:"",mode:"estimated",axisX:"忍",axisY:"賢",cmp:["naruto","sasuke",""],tree:"blood",event:null,diag:null,diagStep:0,diagAns:[],custom:{},added:[],settings:{maxTBV:5}};
+let S={vol:72,tab:"dex",affil:"すべて",gen:"すべて",elem:"すべて",kekkei:"すべて",dexLimit:48,q:"",mode:"estimated",axisX:"忍",axisY:"賢",cmp:["naruto","sasuke",""],tree:"blood",event:null,diag:null,jcat:"すべて",jelem:"すべて",jrank:"すべて",juser:"",jq:"",jLimit:36,custom:{},added:[],settings:{maxTBV:5}};
 try{const raw=localStorage.getItem(LS);if(raw){const p=JSON.parse(raw);S.vol=p.vol||72;S.custom=p.custom||{};S.added=p.added||[];S.diag=p.diag||null;S.settings=Object.assign(S.settings,p.settings||{});S.mode=p.mode||"estimated";}}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify({vol:S.vol,custom:S.custom,added:S.added,diag:S.diag,settings:S.settings,mode:S.mode}));}catch(e){}}
 function maxVol(){return 92+Math.max(1,Math.min(15,S.settings.maxTBV||5));}
@@ -440,7 +596,7 @@ function statusOf(c){return latest(c)[2];}
 function jutsuOf(c){return c.jutsu.filter(j=>j[0]<=S.vol).map(j=>j[1]);}
 function total(c){return c.stats.reduce((a,b)=>a+b,0);}
 function fmtPower(p){if(p>=10000)return (Math.round(p/1000)/10).toLocaleString()+"万";return p.toLocaleString();}
-const TABS=[["dex","忍名鑑","巻"],["stats","能力統計","図"],["tree","継承ツリー","系"],["map","忍界マップ","図"],["diag","忍適性診断","診"]];
+const TABS=[["dex","忍名鑑","巻"],["stats","能力統計","図"],["tree","継承ツリー","系"],["map","忍界マップ","図"],["jutsu","忍術一覧","術"]];
 function renderNav(){document.getElementById("nav").innerHTML=TABS.map(t=>`<button aria-current="${S.tab===t[0]}" onclick="setTab('${t[0]}')"><span class="ic">${t[2]}</span>${t[1]}</button>`).join("");}
 function renderHead(){document.body.classList.toggle("boruto",S.vol>=73);const sl=document.getElementById("volSlider");sl.max=maxVol();if(document.activeElement!==sl)sl.value=S.vol;sl.style.setProperty("--fill",((S.vol-1)/Math.max(1,maxVol()-1)*100)+"%");document.getElementById("volLabel").textContent=volLabel(S.vol);document.getElementById("eraLabel").textContent=eraOf(S.vol)+"（通し"+S.vol+"）";}
 let _navTab=null;
@@ -448,10 +604,10 @@ function render(){renderHead();if(_navTab!==S.tab){_navTab=S.tab;renderNav();}do
 function setTab(t){S.tab=t;render();window.scrollTo(0,0);}
 let _rafId=0,_saveTimer=0;
 function scheduleSave(){clearTimeout(_saveTimer);_saveTimer=setTimeout(save,300);}
-function onSlider(v){v=Math.max(1,Math.min(maxVol(),v));if(v===S.vol){renderHead();return;}S.vol=v;S.dexLimit=48;renderHead();scheduleSave();
+function onSlider(v){v=Math.max(1,Math.min(maxVol(),v));if(v===S.vol){renderHead();return;}S.vol=v;S.dexLimit=48;S.jLimit=36;renderHead();scheduleSave();
  if(_rafId)return;_rafId=requestAnimationFrame(()=>{_rafId=0;render();});}
 function commitVol(){clearTimeout(_saveTimer);save();if(_rafId){cancelAnimationFrame(_rafId);_rafId=0;}render();}
-function setVol(v){S.vol=Math.max(1,Math.min(maxVol(),v));S.dexLimit=48;save();render();}
+function setVol(v){S.vol=Math.max(1,Math.min(maxVol(),v));S.dexLimit=48;S.jLimit=36;save();render();}
 function stepVol(d){setVol(S.vol+d);}
 function focusSearch(){S.tab="dex";render();const el=document.getElementById("q");if(el)el.focus();}
 function chipRow(label,items,cur,fn){return `<div class="note" style="margin-top:6px">${label}</div><div class="chips">${items.map(i=>`<button class="chip" aria-pressed="${cur===i}" onclick="${fn}('${i}')">${i}</button>`).join("")}</div>`;}
@@ -531,26 +687,47 @@ function renderMap(){const evs=EVENTS.filter(e=>e.vol<=S.vol);const cur=S.event!
  <p class="note">五大国と各隠れ里、雨隠れ、終末の谷、異空間の模式図です。ピンは${volLabel(S.vol)}までに発生した事件（数字は通し巻数）。</p>
  ${cur&&cur.vol<=S.vol?`<div class="card" style="margin:10px 0 0"><h2>${esc(cur.title)}</h2><dl class="kv"><dt>発生</dt><dd>${volLabel(cur.vol)}（通し${cur.vol}）</dd><dt>場所</dt><dd>${esc(cur.place)}</dd><dt>参加キャラ</dt><dd>${esc(cur.chars)}</dd><dt>概要</dt><dd>${esc(cur.desc)}</dd></dl></div>`:`<p class="note">ピンをタップすると事件の詳細が表示されます。</p>`}
  </section>`;}
-const ELEM_JA={fire:"火",wind:"風",lightning:"雷",earth:"土",water:"水"};
-const ROLE_JA={front:"前衛",tactician:"参謀",medic:"医療",support:"感知・支援",stealth:"隠密"};
-function startDiag(){S.diagStep=0;S.diagAns=[];render();}
-function answerDiag(i){S.diagAns.push(QUESTIONS[S.diagStep].o[i]);S.diagStep++;if(S.diagStep>=QUESTIONS.length)finishDiag();render();}
-function finishDiag(){const ec={},rc={};for(const a of S.diagAns){ec[a[1]]=(ec[a[1]]||0)+1;rc[a[2]]=(rc[a[2]]||0)+1;}
- const elem=Object.keys(ec).sort((a,b)=>ec[b]-ec[a])[0];const role=Object.keys(rc).sort((a,b)=>rc[b]-rc[a])[0];
- const rare=(ec.fire>=3&&ec.wind>=3)?"灼遁（血継限界）":(ec.water>=3&&ec.wind>=3)?"氷遁（血継限界）":(ec.earth>=3&&ec.water>=3)?"木遁（血継限界）":null;
- const pool=visible();const similar=pool.slice().sort((a,b)=>((b.elem.includes(ELEM_JA[elem])?2:0)+(role==="front"?b.stats[1]:role==="tactician"?b.stats[3]:role==="medic"?b.stats[6]:role==="stealth"?b.stats[5]:b.stats[0]))-((a.elem.includes(ELEM_JA[elem])?2:0)+(role==="front"?a.stats[1]:role==="tactician"?a.stats[3]:role==="medic"?a.stats[6]:role==="stealth"?a.stats[5]:a.stats[0])))[0];
- const buddy=pool.find(c=>c.id!==similar.id&&(similar.rel||[]).includes(c.id))||pool.find(c=>c.id!==similar.id);
- S.diag={elem:rare||ELEM_JA[elem],role:ROLE_JA[role],similar:similar.id,buddy:buddy?buddy.id:null,vol:S.vol,date:new Date().toISOString().slice(0,10)};save();}
-function renderDiag(){if(S.diagStep<QUESTIONS.length&&S.diagAns.length===S.diagStep&&(S.diagStep>0||S._diagStarted)){const q=QUESTIONS[S.diagStep];
-  return `<section class="card"><h2>忍適性診断<span class="en">DIAGNOSIS</span></h2><p class="note">${S.diagStep+1} / ${QUESTIONS.length}問</p><div class="progress"><i style="width:${S.diagStep/QUESTIONS.length*100}%"></i></div><h2 style="font-size:16px">${esc(q.q)}</h2>${q.o.map((o,i)=>`<button class="qopt" onclick="answerDiag(${i})">${esc(o[0])}</button>`).join("")}</section>`;}
- let result="";
- if(S.diag){const sim=byId(S.diag.similar),bud=S.diag.buddy?byId(S.diag.buddy):null;
-  result=`<div class="card" style="margin:12px 0"><h2>診断結果</h2><dl class="kv"><dt>チャクラ性質</dt><dd>${esc(S.diag.elem)}</dd><dt>向いている役割</dt><dd>${esc(S.diag.role)}</dd><dt>最も似ている忍</dt><dd>${sim&&sim.debut<=S.vol?esc(sim.name):"（現在の読了位置では未登場）"}</dd><dt>相性の良いバディ</dt><dd>${bud&&bud.debut<=S.vol?esc(bud.name):"—"}</dd><dt>診断日</dt><dd>${esc(S.diag.date||"")}</dd></dl>
-  ${sim&&sim.debut<=S.vol?`<button class="btn ghost" onclick="openChar('${sim.id}')">似ている忍の詳細を見る</button>`:""}</div>`;}
- return `<section class="card"><h2>忍適性診断<span class="en">DIAGNOSIS</span></h2>
- <p class="note">日常の判断基準や行動パターンに関する10問から、チャクラ性質・向いている役割・似ている忍を判定します。結果はこの端末に保存されます。</p>
- ${result}<button class="btn" onclick="S._diagStarted=true;startDiag()">${S.diag?"もう一度診断する":"診断を始める"}</button></section>`;}
-function renderTab(){return S.tab==="dex"?renderDex():S.tab==="stats"?renderStats():S.tab==="tree"?renderTree():S.tab==="map"?renderMap():renderDiag();}
+function visibleJutsu(){return JUTSU.filter(j=>j.debut<=S.vol);}
+function jutsuUsers(j){const seen=new Set();return j.users.filter(u=>u[1]<=S.vol).map(u=>byId(u[0])).filter(c=>c&&c.debut<=S.vol&&!seen.has(c.id)&&seen.add(c.id));}
+function jutsuUserOptions(){const ids=new Set();for(const j of visibleJutsu())for(const c of jutsuUsers(j))ids.add(c.id);return visible().filter(c=>ids.has(c.id));}
+function setJCat(v){S.jcat=v;S.jLimit=36;render();}
+function setJElem(v){S.jelem=v;S.jLimit=36;render();}
+function setJRank(v){S.jrank=v;S.jLimit=36;render();}
+function setJUser(v){S.juser=v;S.jLimit=36;render();}
+function setJQ(v){S.jq=v;S.jLimit=36;const el=document.getElementById("jutsuList");if(el)el.innerHTML=jutsuListHTML();}
+function moreJutsu(){S.jLimit+=36;const el=document.getElementById("jutsuList");if(el)el.innerHTML=jutsuListHTML();}
+function normalizeJutsuFilters(){const list=visibleJutsu();
+ if(S.jcat!=="すべて"&&!list.some(j=>j.cat===S.jcat))S.jcat="すべて";
+ if(S.jelem!=="すべて"&&!list.some(j=>j.elem.includes(S.jelem)))S.jelem="すべて";
+ if(S.jrank!=="すべて"&&!list.some(j=>j.rank===S.jrank))S.jrank="すべて";
+ if(S.juser&&!jutsuUserOptions().some(c=>c.id===S.juser))S.juser="";}
+function jutsuList(){const q=S.jq.trim();return visibleJutsu().filter(j=>{
+ const users=jutsuUsers(j);
+ return (S.jcat==="すべて"||j.cat===S.jcat)&&(S.jelem==="すべて"||j.elem.includes(S.jelem))&&(S.jrank==="すべて"||j.rank===S.jrank)&&(!S.juser||users.some(c=>c.id===S.juser))&&(!q||j.name.includes(q)||j.desc.includes(q)||j.cat.includes(q)||j.rank.includes(q)||j.elem.some(e=>e.includes(q))||users.some(c=>c.name.includes(q)));})
+ .sort((a,b)=>a.debut-b.debut||a.name.localeCompare(b.name,"ja"));}
+function jutsuCard(j){const users=jutsuUsers(j);return `<article class="jutsu"><h3>${esc(j.name)}</h3>
+ <div class="jmeta"><span class="badge red">${esc(j.cat)}</span><span class="badge">${j.rank==="秘伝"?"秘伝":"ランク "+esc(j.rank)}</span><span class="badge blue">${esc(j.elem.length?j.elem.join("・"):"無属性")}</span><span class="badge">初登場 ${volLabel(j.debut)}</span></div>
+ <p class="note" style="font-size:12.5px;color:var(--ink)">${esc(j.desc)}</p>
+ <div class="cmeta">使用者（${volLabel(S.vol)}時点で判明）</div>
+ <div class="jusers">${users.length?users.map(c=>`<button onclick="openChar('${c.id}')">${esc(c.name)}</button>`).join(""):`<span class="note">未判明</span>`}</div></article>`;}
+function jutsuListHTML(){const list=jutsuList();if(!list.length)return `<p class="note">該当する術がありません。スライダーを進めるか条件を変えてください。</p>`;
+ const shown=list.slice(0,S.jLimit);
+ return `${shown.map(jutsuCard).join("")}${list.length>shown.length?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="moreJutsu()">もっと見る（${shown.length} / ${list.length}件）</button></div>`:`<p class="note" style="text-align:center">${list.length}件を表示中</p>`}`;}
+function renderJutsu(){normalizeJutsuFilters();const list=visibleJutsu();
+ const cats=["すべて"].concat(JUTSU_CATS.filter(c=>list.some(j=>j.cat===c)));
+ const elems=["すべて"].concat(ELEMS.filter(e=>list.some(j=>j.elem.includes(e))));
+ const ranks=["すべて"].concat(JUTSU_RANKS.filter(r=>list.some(j=>j.rank===r)));
+ const users=jutsuUserOptions();
+ return `<section class="card"><h2>忍術一覧<span class="en">JUTSU</span></h2>
+ <input class="search" id="jq" type="text" placeholder="術名・説明・使用者で検索" value="${esc(S.jq)}" oninput="setJQ(this.value)">
+ ${chipRow("分類",cats,S.jcat,"setJCat")}
+ ${chipRow("性質変化",elems,S.jelem,"setJElem")}
+ ${chipRow("ランク",ranks,S.jrank,"setJRank")}
+ <div class="note" style="margin-top:6px">使用者</div>
+ <div class="row jfilter" style="margin:4px 0 8px"><select aria-label="使用者で絞り込む" onchange="setJUser(this.value)"><option value="">すべての使用者</option>${users.map(c=>`<option value="${c.id}" ${S.juser===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></div>
+ <p class="note">${volLabel(S.vol)}時点で判明している術 ${list.length}件（未到達の術と使用者は表示されません）</p>
+ <div id="jutsuList">${jutsuListHTML()}</div></section>`;}
+function renderTab(){return S.tab==="dex"?renderDex():S.tab==="stats"?renderStats():S.tab==="tree"?renderTree():S.tab==="map"?renderMap():renderJutsu();}
 function openModal(html){document.getElementById("modal").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" role="dialog" aria-modal="true"><button class="close" aria-label="閉じる" onclick="closeModal()">×</button>${html}</div></div>`;}
 function closeModal(){document.getElementById("modal").innerHTML="";}
 function openChar(id){const c=byId(id);if(!c||c.debut>S.vol)return;const rel=(c.rel||[]).map(byId).filter(r=>r&&r.debut<=S.vol);
@@ -585,7 +762,7 @@ function openSettings(){openModal(`<h2>設定</h2>
  <label class="f">TWO BLUE VORTEX 最大巻数（スライダー上限の拡張）<input id="setTBV" type="number" min="1" max="15" value="${S.settings.maxTBV}"></label>
  <div class="row"><button class="btn ghost" onclick="saveSettings()">設定を保存</button></div>
  <h2 style="font-size:13.5px;margin-top:18px">データのバックアップ</h2>
- <p class="note">読了巻数・診断結果・追加/編集データをJSONで書き出します。</p>
+ <p class="note">読了巻数・追加/編集データをJSONで書き出します。</p>
  <div class="row"><button class="btn" onclick="exportJSON()">JSONエクスポート</button></div>
  <label class="f">JSONインポート方式<select id="impMode"><option value="merge">マージ（既存を残して統合）</option><option value="overwrite">上書き（置き換え）</option></select></label>
  <label class="f">ファイルを選択<input id="impFile" type="file" accept="application/json,.json" onchange="importJSON(this)"></label>
