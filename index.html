@@ -112,6 +112,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .jusers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .jusers button{max-width:100%;overflow-wrap:anywhere;border:2px solid var(--navy);background:var(--chip);color:var(--navy);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .jfilter select{max-width:100%}
+.mapwrap{position:relative;border:2.5px solid var(--navy);border-radius:14px;overflow:hidden;background:#8ED8FF;box-shadow:2px 2px 0 rgba(27,42,74,.2)}
+.mapctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.mapctl button{width:36px;height:36px;border:2px solid var(--navy);border-radius:50%;background:#fff;color:var(--navy);font-size:17px;font-weight:900;box-shadow:2px 2px 0 rgba(27,42,74,.35)}
+.mapctl button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(27,42,74,.35)}
+.mapbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;justify-content:center;margin:10px 0 4px}
+.mapbar .btn{padding:7px 13px;font-size:12.5px}
 @media(max-width:390px){h1{font-size:18px}.grid{gap:7px}.char{padding:9px}}
 </style>
 </head>
@@ -119,7 +125,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <header>
  <div class="hrow">
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#FFFFFF" stroke="#1B2A4A" stroke-width="3.5"/><path d="M32 13a19 19 0 1 1-19 19 15 15 0 1 0 15-15 11 11 0 1 1-11 11 7 7 0 1 0 7-7" fill="none" stroke="#F97316" stroke-width="5" stroke-linecap="round"/><path d="M12 50a24 24 0 0 0 34 4" fill="none" stroke="#F06292" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="3.6" fill="#FFD21F" stroke="#1B2A4A" stroke-width="1.6"/></svg>
-  <div><h1>SHINOBI LOG</h1><div class="sub">忍界年表・名鑑・忍術 / PWA v7.0</div></div>
+  <div><h1>SHINOBI LOG</h1><div class="sub">忍界年表・名鑑・忍術 / PWA v8.0</div></div>
   <button class="iconbtn" aria-label="検索" onclick="focusSearch()">⌕</button>
   <button class="iconbtn" aria-label="設定" onclick="openSettings()">⚙</button>
  </div>
@@ -764,9 +770,9 @@ jt("尸分身の術","忍術",["土"],"秘伝",75,[["shojoji",75]],"死体の姿
 jt("三昧真火","忍術",["火"],"秘伝",85,[["koji",85]],"消えることのない炎で相手を焼き続ける。")
 ];
 const LS="shinobi-log-v1";
-let S={vol:72,tab:"dex",affil:"すべて",gen:"すべて",elem:"すべて",kekkei:"すべて",dexLimit:48,q:"",mode:"estimated",axisX:"忍",axisY:"賢",cmp:["naruto","sasuke",""],tree:"blood",event:null,diag:null,jcat:"すべて",jelem:"すべて",jrank:"すべて",juser:"",jq:"",jLimit:36,custom:{},added:[],settings:{maxTBV:5}};
-try{const raw=localStorage.getItem(LS);if(raw){const p=JSON.parse(raw);S.vol=p.vol||72;S.custom=p.custom||{};S.added=p.added||[];S.diag=p.diag||null;S.settings=Object.assign(S.settings,p.settings||{});S.mode=p.mode||"estimated";}}catch(e){}
-function save(){try{localStorage.setItem(LS,JSON.stringify({vol:S.vol,custom:S.custom,added:S.added,diag:S.diag,settings:S.settings,mode:S.mode}));}catch(e){}}
+let S={vol:72,tab:"dex",affil:"すべて",gen:"すべて",elem:"すべて",kekkei:"すべて",dexLimit:48,q:"",mode:"estimated",axisX:"忍",axisY:"賢",cmp:["naruto","sasuke",""],tree:"blood",event:null,diag:null,jcat:"すべて",jelem:"すべて",jrank:"すべて",juser:"",jq:"",jLimit:36,custom:{},added:[],settings:{maxTBV:5},mapLayers:{events:true,bijuu:false,kekkei:false,nature:false,route:false,division:false},mapRoute:"sasuke",mapView:{k:1,x:0,y:0}};
+try{const raw=localStorage.getItem(LS);if(raw){const p=JSON.parse(raw);S.vol=p.vol||72;S.custom=p.custom||{};S.added=p.added||[];S.diag=p.diag||null;S.settings=Object.assign(S.settings,p.settings||{});S.mode=p.mode||"estimated";S.mapLayers=Object.assign(S.mapLayers,p.mapLayers||{});S.mapRoute=p.mapRoute||"sasuke";}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify({vol:S.vol,custom:S.custom,added:S.added,diag:S.diag,settings:S.settings,mode:S.mode,mapLayers:S.mapLayers,mapRoute:S.mapRoute}));}catch(e){}}
 function maxVol(){return 92+Math.max(1,Math.min(15,S.settings.maxTBV||5));}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function eraOf(v){if(v<=27)return"NARUTO 少年篇";if(v<=72)return"NARUTO 疾風伝";if(v<=92)return"BORUTO 第一部";return"TWO BLUE VORTEX";}
@@ -787,7 +793,7 @@ function renderNav(){document.getElementById("nav").innerHTML=TABS.map(t=>`<butt
 function renderHead(){document.body.classList.toggle("boruto",S.vol>=73);const sl=document.getElementById("volSlider");sl.max=maxVol();if(document.activeElement!==sl)sl.value=S.vol;sl.style.setProperty("--fill",((S.vol-1)/Math.max(1,maxVol()-1)*100)+"%");document.getElementById("volLabel").textContent=volLabel(S.vol);document.getElementById("eraLabel").textContent=eraOf(S.vol)+"（通し"+S.vol+"）";}
 let _navTab=null,_renderedVol=null,_renderedTab=null;
 function render(keep){const y=keep?window.scrollY:0;renderHead();if(_navTab!==S.tab){_navTab=S.tab;renderNav();}document.getElementById("app").innerHTML=renderTab();_renderedVol=S.vol;_renderedTab=S.tab;if(keep&&Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);}
-function setTab(t){if(S.tab===t){window.scrollTo({top:0,behavior:"smooth"});return;}S.tab=t;render();window.scrollTo(0,0);}
+function setTab(t){if(typeof mapPlayStop==="function")mapPlayStop();if(S.tab===t){window.scrollTo({top:0,behavior:"smooth"});return;}S.tab=t;render();window.scrollTo(0,0);}
 let _rafId=0,_saveTimer=0;
 function scheduleSave(){clearTimeout(_saveTimer);_saveTimer=setTimeout(save,300);}
 function onSlider(v){v=Math.max(1,Math.min(maxVol(),v));if(v===S.vol){renderHead();return;}S.vol=v;S.dexLimit=48;S.jLimit=36;renderHead();scheduleSave();
@@ -861,17 +867,184 @@ function renderTree(){const cats=Object.keys(TREES);
  ${TREES[S.tree].groups.map(g=>`<h2 style="font-size:13.5px;margin-top:14px">${esc(g.title)}</h2><div class="tree">${g.nodes.map((n,i)=>{const locked=n[1]>S.vol;return `${i?'<div class="tline"></div>':''}<div class="tnode ${locked?"locked":""}"><span class="tdot">${locked?"🔒":i+1}</span><div><div class="cname" style="font-size:13.5px">${locked?"？？？":esc(n[0])}</div><div class="cmeta">${locked?volLabel(n[1])+"で解放":volLabel(n[1])+"時点"}</div></div></div>`;}).join("")}</div>`).join("")}
  <p class="note">未到達の継承ラインはロック表示になります。</p></section>`;}
 function openEvent(i){S.event=i;render(true);}
+const VILLAGES=[
+{id:"konoha",name:"木ノ葉隠れの里",country:"火の国",x:430,y:330,debut:1,color:"#E64A19",sym:"spiral",scale:"五大里最大級",feat:"初代火影が開いた里。火の意志を受け継ぎ、多様な一族と秘伝術が集まる。",kage:[[1,"三代目火影・猿飛ヒルゼン"],[14,"火影空位"],[19,"五代目火影・綱手"],[46,"火影代理・志村ダンゾウ"],[50,"五代目火影・綱手"],[72,"六代目火影・はたけカカシ"],[73,"七代目火影・うずまきナルト"],[93,"八代目火影代理・奈良シカマル"]]},
+{id:"suna",name:"砂隠れの里",country:"風の国",x:175,y:405,debut:5,color:"#B7950B",sym:"hour",scale:"大規模",feat:"砂漠に築かれた里。傀儡術と風遁、砂を操る術が発達した。",kage:[[5,"四代目風影"],[12,"風影空位"],[28,"五代目風影・我愛羅"]]},
+{id:"kiri",name:"霧隠れの里",country:"水の国",x:645,y:375,debut:2,color:"#148F77",sym:"wave",scale:"大規模",feat:"霧に包まれた島国の里。忍刀七人衆と水遁で知られる。",kage:[[2,"水影"],[46,"五代目水影・照美メイ"],[73,"六代目水影・チョウジュウロウ"]]},
+{id:"kumo",name:"雲隠れの里",country:"雷の国",x:605,y:95,debut:11,color:"#2E86C1",sym:"bolt",scale:"大規模",feat:"高山の雲海に浮かぶ里。雷遁と剣術、人柱力の育成に長ける。",kage:[[11,"雷影"],[42,"四代目雷影・エー"],[73,"五代目雷影・ダルイ"]]},
+{id:"iwa",name:"岩隠れの里",country:"土の国",x:175,y:115,debut:27,color:"#A04000",sym:"rock",scale:"大規模",feat:"岩山に囲まれた天然の要塞。土遁と爆破部隊で知られる。",kage:[[27,"土影"],[46,"三代目土影・オオノキ"],[73,"四代目土影・黒ツチ"]]},
+{id:"ame",name:"雨隠れの里",country:"雨の国",x:315,y:295,debut:5,color:"#5D6D7E",sym:"rain",scale:"中規模",feat:"絶えず雨が降る小国。大国の狭間で戦場になり続けた。",kage:[[5,"首領不明"],[41,"ペイン（長門）"],[48,"小南"],[54,"指導者不明"]]},
+{id:"oto",name:"音隠れの里",country:"田の国",x:525,y:272,debut:6,color:"#6A7F4F",sym:"note",scale:"小規模",feat:"大蛇丸が創設した里。呪印と人体実験の拠点だった。",kage:[[6,"大蛇丸"],[73,"大蛇丸（監視下）"]]},
+{id:"kusa",name:"草隠れの里",country:"草の国",x:272,y:212,debut:5,color:"#2E7D32",sym:"grass",scale:"小規模",feat:"外交と情報収集に長ける小国の里。",kage:[[5,"首領"]]},
+{id:"taki",name:"滝隠れの里",country:"滝の国",x:362,y:202,debut:35,color:"#1F6F8B",sym:"fall",scale:"小規模",feat:"大瀑布の裏に隠れた里。英雄の水で知られる。",kage:[[35,"首領・渋木"]]},
+{id:"tetsu",name:"鉄の国",country:"鉄の国",x:430,y:148,debut:46,color:"#616A6B",sym:"iron",scale:"中規模",feat:"忍ではなく侍の国。中立を保ち五影会談の場となった。",kage:[[46,"大将・三船"]]},
+{id:"uzushio",name:"渦潮隠れの里（跡）",country:"渦の国",x:562,y:438,debut:47,color:"#C0392B",sym:"spiral",scale:"滅亡",feat:"封印術で恐れられたうずまき一族の里。今は廃墟。",kage:[[47,"滅亡"]]},
+{id:"myoboku",name:"妙木山",country:"三大秘境",x:300,y:478,debut:41,color:"#CA6F1E",sym:"frog",scale:"秘境",feat:"蝦蟇の聖地。仙術修行の地。",kage:[[41,"大蝦蟇仙人"]]},
+{id:"ryuchi",name:"龍地洞",country:"三大秘境",x:618,y:478,debut:61,color:"#33691E",sym:"snake",scale:"秘境",feat:"蛇の聖地。仙術修行の地。",kage:[[61,"白蛇仙人"]]},
+{id:"shikkotsu",name:"湿骨林",country:"三大秘境",x:458,y:492,debut:64,color:"#148F77",sym:"slug",scale:"秘境",feat:"蛞蝓の聖地。カツユの住む森。",kage:[[64,"蛞蝓仙人（カツユ）"]]},
+{id:"isekai",name:"異空間",country:"大筒木",x:668,y:140,debut:69,color:"#7A4A8C",sym:"portal",scale:"異次元",feat:"大筒木が操る異次元空間への入口。",kage:[[69,"—"]]},
+{id:"shuumatsu",name:"終末の谷",country:"火の国",x:472,y:262,debut:23,color:"#4A6FA5",sym:"fall",scale:"名所",feat:"柱間とマダラの像が向かい合う滝の谷。",kage:[[23,"—"]]},
+{id:"kamejima",name:"亀島",country:"雷の国",x:642,y:428,debut:54,color:"#2E86C1",sym:"wave",scale:"島",feat:"雲隠れの移動要塞でもある巨大な亀の島。",kage:[[54,"—"]]}
+];
+function villageKage(v){let k=v.kage[0][1];for(const e of v.kage)if(e[0]<=S.vol)k=e[1];return k;}
+function openVillage(id){const v=VILLAGES.find(x=>x.id===id);if(!v||v.debut>S.vol)return;
+ openModal(`<h2>${esc(v.name)}</h2><dl class="kv"><dt>国・地域</dt><dd>${esc(v.country)}</dd><dt>影・首領</dt><dd>${esc(villageKage(v))}（${volLabel(S.vol)}時点）</dd><dt>人口規模</dt><dd>${esc(v.scale)}（目安）</dd><dt>特徴</dt><dd>${esc(v.feat)}</dd></dl><p class="note">地図は模式図で、位置・規模は作中描写をもとにした目安です。</p>`);}
+const MAP_ROUTES=[
+{id:"sasuke",label:"うちはサスケ",debut:1,stops:[[1,430,330,"木ノ葉"],[23,472,262,"終末の谷"],[24,525,272,"音・大蛇丸のもとへ"],[43,315,295,"暁に合流"],[50,430,148,"鉄の国・五影会談"],[59,520,230,"忍界大戦の主戦場"],[72,472,262,"終末の谷・和解"],[73,560,300,"贖罪と調査の旅"],[93,455,315,"ボルトを救い木と同化"]]},
+{id:"naruto",label:"うずまきナルト",debut:1,stops:[[1,430,330,"木ノ葉"],[3,600,300,"波の国"],[27,380,400,"修行の旅"],[41,300,478,"妙木山で仙術修行"],[47,430,330,"ペイン襲撃を退ける"],[54,642,428,"亀島で九尾と対峙"],[59,520,230,"忍界大戦の主戦場"],[72,472,262,"終末の谷・和解"],[73,430,330,"七代目火影"]]},
+{id:"jiraiya",label:"自来也",debut:12,stops:[[12,430,330,"木ノ葉"],[28,380,380,"情報収集の旅"],[41,315,295,"雨隠れで散る"]]},
+{id:"akatsuki",label:"暁の拠点",debut:28,stops:[[28,360,330,"川の国のアジト（我愛羅封印）"],[41,315,295,"雨隠れ（本拠）"],[54,300,200,"山岳の墓場"],[59,520,230,"忍界大戦へ"]]},
+{id:"boruto",label:"うずまきボルト",debut:73,stops:[[73,430,330,"木ノ葉"],[88,455,315,"コード襲撃"],[92,520,360,"全能で里を追われる"],[93,430,330,"帰還・神樹と戦う"]]},
+{id:"kawaki",label:"カワキ",debut:78,stops:[[78,300,200,"殻のアジト"],[80,430,330,"木ノ葉で暮らす"],[92,430,330,"全能で立場逆転"]]}
+];
+const BIJUU=[
+{name:"一尾",tl:[[5,175,405,"一尾・我愛羅（砂）"],[28,175,405,"守鶴は暁に奪われた"],[59,520,230,"守鶴（暁側）"],[72,150,450,"守鶴（自由）"]]},
+{name:"二尾",tl:[[33,605,95,"又旅・ユギト（雲）"],[59,520,230,"又旅（暁側）"],[72,640,150,"又旅（自由）"]]},
+{name:"三尾",tl:[[40,645,375,"磯撫（霧近海）"],[59,520,230,"磯撫（暁側）"],[72,680,430,"磯撫（自由）"]]},
+{name:"四尾",tl:[[39,175,115,"孫悟空・老紫（岩）"],[59,520,230,"孫悟空（暁側）"],[72,120,180,"孫悟空（自由）"]]},
+{name:"五尾",tl:[[54,175,115,"穆王・漢（岩）"],[59,520,230,"穆王（暁側）"],[72,90,90,"穆王（自由）"]]},
+{name:"六尾",tl:[[42,645,375,"犀犬・ウタカタ（霧）"],[59,520,230,"犀犬（暁側）"],[72,700,330,"犀犬（自由）"]]},
+{name:"七尾",tl:[[54,362,202,"重明・フウ（滝）"],[59,520,230,"重明（暁側）"],[72,330,150,"重明（自由）"]]},
+{name:"八尾",tl:[[42,605,95,"牛鬼・キラービー（雲）"],[73,605,95,"牛鬼・キラービー（雲）"]]},
+{name:"九尾",tl:[[1,430,330,"九尾・ナルト（木ノ葉）"],[60,430,330,"九喇嘛・ナルト（木ノ葉）"],[92,430,330,"九喇嘛は消滅"],[95,470,300,"九喇嘛がヒマワリと共鳴"]]}
+];
+const KEKKEI_SPOTS=[
+[3,430,318,"うちは一族・写輪眼"],[4,448,345,"日向一族・白眼"],[14,412,345,"千手一族・木遁"],[3,628,360,"氷遁の一族（水の国）"],[22,662,392,"かぐや一族・尸骨脈"],[28,160,388,"磁遁（砂）"],[28,150,98,"爆遁（岩）"],[36,628,392,"鬼灯一族・水化の術"],[38,525,258,"晶遁（音）"],[46,660,360,"溶遁・沸遁（霧）"],[46,192,100,"塵遁（岩）"],[46,622,80,"嵐遁（雲）"],[69,668,122,"大筒木一族"]
+];
+const NATURE_SPOTS=[
+[415,300,"火","#E64A19","火遁が多い"],[175,450,"風","#B7950B","風遁・傀儡"],[605,60,"雷","#2E86C1","雷遁・剣術"],[175,80,"土","#A04000","土遁・爆破"],[645,335,"水","#148F77","水遁・霧"],[315,262,"水","#5D6D7E","雨・水遁"]
+];
+const DIVISIONS=[
+[54,300,185,"第一部隊","ダルイ"],[54,380,168,"第二部隊","黄土"],[54,460,175,"第三部隊","カカシ"],[54,545,190,"第四部隊","我愛羅"],[54,625,175,"第五部隊","三船"],[54,420,215,"奇襲部隊","カンクロウ"],[54,500,222,"医療・補給","シズネ"],[54,345,222,"感知部隊","いのいち"]
+];
+function setMapLayer(k){S.mapLayers[k]=!S.mapLayers[k];save();render(true);}
+function setMapRoute(v){S.mapRoute=v;save();render(true);}
+function mapZoom(d){const v=S.mapView;v.k=Math.max(1,Math.min(3.2,Math.round((v.k+d)*10)/10));if(v.k===1){v.x=0;v.y=0;}render(true);}
+function mapResetView(){S.mapView={k:1,x:0,y:0};render(true);}
+let _mapPtrs=new Map(),_mapPinch=0;
+function mapPtrDown(e){const svg=e.currentTarget;try{svg.setPointerCapture(e.pointerId);}catch(err){}_mapPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(_mapPtrs.size===2){const p=[..._mapPtrs.values()];_mapPinch=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);}}
+function mapPtrMove(e){if(!_mapPtrs.has(e.pointerId))return;const prev=_mapPtrs.get(e.pointerId);_mapPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const svg=e.currentTarget,rect=svg.getBoundingClientRect(),sc=760/rect.width;let changed=false;
+ if(_mapPtrs.size===2){const p=[..._mapPtrs.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  if(_mapPinch>0){const nk=Math.max(1,Math.min(3.2,S.mapView.k*d/_mapPinch));if(Math.abs(nk-S.mapView.k)>.01){S.mapView.k=nk;changed=true;}}_mapPinch=d;}
+ else if(S.mapView.k>1){S.mapView.x+=(e.clientX-prev.x)*sc;S.mapView.y+=(e.clientY-prev.y)*sc;changed=true;}
+ if(changed){const g=document.getElementById("mapG");if(g)g.setAttribute("transform",mapTransform());svg.style.touchAction=S.mapView.k>1?"none":"pan-y";}}
+function mapPtrUp(e){_mapPtrs.delete(e.pointerId);if(_mapPtrs.size<2)_mapPinch=0;}
+function mapWheel(e){if(e.ctrlKey||e.metaKey){e.preventDefault();mapZoom(e.deltaY<0?.2:-.2);}}
+function mapTransform(){const v=S.mapView;const mx=760*(v.k-1)/2+60,my=540*(v.k-1)/2+45;
+ v.x=Math.max(-mx,Math.min(mx,v.x));v.y=Math.max(-my,Math.min(my,v.y));
+ return `translate(${380+v.x} ${270+v.y}) scale(${v.k}) translate(-380 -270)`;}
+let _mapTimer=0;
+function mapPlayStop(){if(_mapTimer){clearInterval(_mapTimer);_mapTimer=0;}}
+function mapPlayToggle(){const evs=EVENTS.filter(e=>e.vol<=S.vol);if(!evs.length)return;
+ if(_mapTimer){mapPlayStop();render(true);return;}
+ let idx=S.event!=null?evs.findIndex(e=>EVENTS.indexOf(e)===S.event):-1;
+ const step=()=>{idx++;if(idx>=evs.length){mapPlayStop();render(true);return;}S.event=EVENTS.indexOf(evs[idx]);render(true);};
+ _mapTimer=setInterval(step,1500);step();}
+function mapEventStep(d){const evs=EVENTS.filter(e=>e.vol<=S.vol);if(!evs.length)return;mapPlayStop();
+ let idx=S.event!=null?evs.findIndex(e=>EVENTS.indexOf(e)===S.event):-1;
+ idx=Math.max(0,Math.min(evs.length-1,idx+d));S.event=EVENTS.indexOf(evs[idx]);render(true);}
+function mapEraNote(){const v=S.vol;
+ if(v>=93)return "全能による立場逆転の後。神樹の脅威が木ノ葉に迫っている。";
+ if(v>=92)return "全能によりボルトとカワキの立場が入れ替わった。";
+ if(v>=73)return "BORUTO時代。五影は協調し、木ノ葉は新市街と科学忍具で拡大している。";
+ if(v>=59&&v<=72)return "第四次忍界大戦。忍連合と暁の戦線が各地に広がっている。";
+ if(v>=54)return "忍連合が結成され、各部隊が配置についている。";
+ if(v>=48)return "ペイン襲撃の後。雨隠れは小南が率い、五影会談へ向かう。";
+ if(v>=41)return "雨隠れはペインに支配され、暁の本拠となっている。";
+ if(v>=28)return "暁が尾獣狩りを本格化させている。";
+ if(v>=12)return "木ノ葉崩しの後、砂とは同盟関係にある。";
+ return "五大国が並び立つ時代。各里は互いを牽制している。";}
+function villageSymSVG(v){const c=v.color;let inner="";
+ const P=(d,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w||2.6}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ if(v.sym==="spiral")inner=P("M0-8a8 8 0 1 1-8 8 6 6 0 1 0 6-6 3.6 3.6 0 1 1-3.6 3.6");
+ else if(v.sym==="hour")inner=`<path d="M-6-8h12l-6 8 6 8h-12l6-8z" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+ else if(v.sym==="wave")inner=P("M-9-3q4.5-5 9 0t9 0M-9 4q4.5-5 9 0t9 0");
+ else if(v.sym==="bolt")inner=`<path d="M2-10L-6 2h5l-2 8 8-12h-5z" fill="${c}"/>`;
+ else if(v.sym==="rock")inner=`<path d="M-9 8L-3-7l4 6 3-4 5 13z" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+ else if(v.sym==="rain")inner=P("M-6-7l-2 6M0-8l-2 6M6-7l-2 6M-4 1l-2 6M3 1l-2 6");
+ else if(v.sym==="note")inner=P("M3 6V-8l7-2v13")+`<circle cx="0" cy="6" r="3.4" fill="${c}"/><circle cx="7" cy="3" r="3.4" fill="${c}"/>`;
+ else if(v.sym==="grass")inner=P("M-6 9q0-12-4-16M0 9V-9M6 9q0-12 4-16");
+ else if(v.sym==="fall")inner=P("M-6-9v18M0-9v18M6-9v18");
+ else if(v.sym==="iron")inner=P("M-8 8L8-8M8 8L-8-8",2.2);
+ else if(v.sym==="frog")inner=`<circle cx="-4.5" cy="-5" r="3" fill="none" stroke="${c}" stroke-width="2.2"/><circle cx="4.5" cy="-5" r="3" fill="none" stroke="${c}" stroke-width="2.2"/>`+P("M-8 2q8 7 16 0");
+ else if(v.sym==="snake")inner=P("M-7 8q14-2 7-8t7-8");
+ else if(v.sym==="slug")inner=P("M-9 7q2-9 9-9t9 9zM-3-2l-3-6M4-2l3-6");
+ else if(v.sym==="portal")inner=`<circle r="8" fill="none" stroke="${c}" stroke-width="2.4" stroke-dasharray="4 3"/><circle r="3" fill="${c}"/>`;
+ return `<g class="pin" onclick="openVillage('${v.id}')"><circle cx="${v.x}" cy="${v.y}" r="21" fill="transparent"/><circle cx="${v.x}" cy="${v.y}" r="14" fill="#fff" stroke="${c}" stroke-width="3"/><g transform="translate(${v.x} ${v.y})">${inner}</g><text x="${v.x}" y="${v.y+30}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1B2A4A" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(v.name.replace("隠れの里","").replace("（跡）","跡"))}</text><title>${esc(v.name)}</title></g>`;}
 function renderMap(){const evs=EVENTS.filter(e=>e.vol<=S.vol);const cur=S.event!=null?EVENTS[S.event]:null;
- const lands=[["土の国・岩隠れ",70,60,210,110,"#D9C7A7"],["雷の国・雲隠れ",500,40,210,100,"#B9D9EA"],["風の国・砂隠れ",60,330,220,150,"#EAD9A8"],["火の国・木ノ葉",300,240,230,190,"#CDE3C0"],["水の国・霧隠れ",560,300,170,150,"#BFE0E8"],["雨隠れ",270,250,90,80,"#C9CED6"]];
- let s=`<svg viewBox="0 0 760 540" width="100%" role="img" aria-label="忍界マップ">`;
- for(const L of lands){s+=`<rect x="${L[1]}" y="${L[2]}" width="${L[3]}" height="${L[4]}" rx="42" fill="${L[5]}" stroke="var(--line)"/><text x="${L[1]+L[3]/2}" y="${L[2]+28}" text-anchor="middle" font-size="17" fill="#4A463E">${L[0]}</text>`;}
- s+=`<text x="660" y="105" text-anchor="middle" font-size="15" fill="#7A4A8C">異空間</text><circle cx="660" cy="130" r="34" fill="none" stroke="#7A4A8C" stroke-dasharray="5 5"/>`;
- s+=`<text x="470" y="252" text-anchor="middle" font-size="13" fill="#6B675E">終末の谷</text>`;
- evs.forEach(e=>{const i=EVENTS.indexOf(e);s+=`<g class="pin" onclick="openEvent(${i})"><circle cx="${e.x}" cy="${e.y}" r="17" fill="transparent"/><circle cx="${e.x}" cy="${e.y}" r="8" fill="var(--accent)" stroke="#fff" stroke-width="2"/><text x="${e.x}" y="${e.y+4}" text-anchor="middle" font-size="10" fill="#fff">${e.vol}</text><title>${esc(e.title)}</title></g>`;});
- s+="</svg>";
- return `<section class="card"><h2>忍界マップ<span class="en">WORLD MAP</span></h2>${s}
- <p class="note">五大国と各隠れ里、雨隠れ、終末の谷、異空間の模式図です。ピンは${volLabel(S.vol)}までに発生した事件（数字は通し巻数）。</p>
- ${cur&&cur.vol<=S.vol?`<div class="card" style="margin:10px 0 0"><h2>${esc(cur.title)}</h2><dl class="kv"><dt>発生</dt><dd>${volLabel(cur.vol)}（通し${cur.vol}）</dd><dt>場所</dt><dd>${esc(cur.place)}</dd><dt>参加キャラ</dt><dd>${esc(cur.chars)}</dd><dt>概要</dt><dd>${esc(cur.desc)}</dd></dl></div>`:`<p class="note">ピンをタップすると事件の詳細が表示されます。</p>`}
+ const L=S.mapLayers,v=S.vol;
+ const countries=[
+  ["土の国","40,42 300,30 342,92 322,182 242,212 92,202 36,132","#E3D3AC"],
+  ["鉄の国","342,40 468,34 500,96 456,172 362,166 322,92","#D5D8DC"],
+  ["雷の国","468,34 722,44 726,172 602,208 500,150 456,96","#BCDCF0"],
+  ["草・滝の国","242,212 322,182 362,166 384,232 302,252 246,242","#CDE3C0"],
+  ["雨の国","246,242 302,252 332,302 302,352 242,342 226,286",v>=41&&v<54?"#AEB6BF":"#C9CED6"],
+  ["風の国","36,252 226,286 242,342 262,472 92,508 30,422","#F0DFA8"],
+  ["火の国","302,252 384,232 502,206 578,262 562,402 472,472 332,456 302,352 332,302","#CDEBC0"],
+  ["水の国","586,296 732,282 742,432 652,482 578,422 562,340","#BFE6F2"]
+ ];
+ let s=`<svg viewBox="0 0 760 540" width="100%" role="img" aria-label="忍界マップ" style="touch-action:${S.mapView.k>1?"none":"pan-y"}" onpointerdown="mapPtrDown(event)" onpointermove="mapPtrMove(event)" onpointerup="mapPtrUp(event)" onpointercancel="mapPtrUp(event)" onwheel="mapWheel(event)">`;
+ s+=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ED8FF"/><stop offset="1" stop-color="#29A9E1"/></linearGradient></defs>`;
+ s+=`<rect width="760" height="540" fill="url(#sea)"/>`;
+ for(let i=0;i<26;i++){const x=(i*97)%760,y=(i*61)%540;s+=`<path d="M${x} ${y}q9-7 18 0t18 0" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`;}
+ s+=`<g id="mapG" transform="${mapTransform()}">`;
+ for(const ctry of countries)s+=`<polygon points="${ctry[1]}" fill="${ctry[2]}" stroke="#1B2A4A" stroke-width="3.5" stroke-linejoin="round"/>`;
+ if(v>=6)s+=`<polygon points="492,238 556,240 562,300 500,308 484,272" fill="#DCE8C8" stroke="#1B2A4A" stroke-width="2.6" stroke-linejoin="round"/><text x="524" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#4A5D3A">田の国</text>`;
+ const clabel=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="21" font-weight="900" fill="#1B2A4A" fill-opacity=".38">${t}</text>`;
+ s+=clabel(175,72,"土の国")+clabel(612,150,"雷の国")+clabel(140,320,"風の国")+clabel(428,418,"火の国")+clabel(655,322,"水の国")+(v>=46?clabel(430,72,"鉄の国"):"");
+ /* 地形 */
+ const mtn=(x,y,sc)=>`<path d="M${x-16*sc} ${y}L${x} ${y-26*sc}L${x+16*sc} ${y}z" fill="#B8A888" stroke="#6E6250" stroke-width="1.8" stroke-linejoin="round"/><path d="M${x-5*sc} ${y-17*sc}L${x} ${y-26*sc}L${x+5*sc} ${y-17*sc}l-5 3z" fill="#fff"/>`;
+ s+=mtn(95,150,1)+mtn(140,168,.8)+mtn(250,120,.9)+mtn(392,118,.85)+mtn(555,150,.8)+mtn(690,120,.9);
+ const tree=(x,y)=>`<path d="M${x} ${y-14}l8 14h-5l7 11h-20l7-11h-5z" fill="#2E7D32" stroke="#1B4D2A" stroke-width="1.4" stroke-linejoin="round"/>`;
+ s+=tree(368,300)+tree(398,382)+tree(492,368)+tree(350,418)+tree(522,322);
+ for(let i=0;i<14;i++){const x=60+(i*53)%180,y=300+(i*37)%180;s+=`<circle cx="${x}" cy="${y}" r="2.2" fill="#C9A86A"/>`;}
+ s+=`<path d="M362 190q-20 70 30 120t-10 130" fill="none" stroke="#29A9E1" stroke-width="5" stroke-linecap="round" opacity=".75"/>`;
+ s+=`<path d="M120 210q90 40 160 20" fill="none" stroke="#29A9E1" stroke-width="4" stroke-linecap="round" opacity=".6"/>`;
+ s+=`<ellipse cx="88" cy="70" rx="42" ry="15" fill="#fff" opacity=".85"/><ellipse cx="700" cy="500" rx="52" ry="17" fill="#fff" opacity=".8"/>`;
+ /* 時代連動 */
+ if(v>=73){const five=VILLAGES.filter(x=>["konoha","suna","kiri","kumo","iwa"].includes(x.id));
+  for(let i=1;i<five.length;i++)s+=`<line x1="${five[0].x}" y1="${five[0].y}" x2="${five[i].x}" y2="${five[i].y}" stroke="#0284C7" stroke-width="2" stroke-dasharray="3 6" opacity=".65"/>`;
+  s+=`<circle cx="430" cy="330" r="50" fill="none" stroke="#0284C7" stroke-width="2.6" stroke-dasharray="7 5"/><text x="430" y="272" text-anchor="middle" font-size="12.5" font-weight="800" fill="#01579B" stroke="#fff" stroke-width="3" paint-order="stroke">新市街・科学忍具</text>`;}
+ if(v>=59&&v<=72)s+=`<path d="M240 228Q400 158 580 222" fill="none" stroke="#C8372D" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/><text x="410" y="152" text-anchor="middle" font-size="14" font-weight="900" fill="#C8372D" stroke="#fff" stroke-width="3.5" paint-order="stroke">第四次忍界大戦・戦線</text>`;
+ if(v>=92)s+=`<circle cx="430" cy="330" r="64" fill="none" stroke="#C8372D" stroke-width="2.4" stroke-dasharray="4 6"/><text x="430" y="258" text-anchor="middle" font-size="12.5" font-weight="800" fill="#C8372D" stroke="#fff" stroke-width="3" paint-order="stroke">警戒態勢</text>`;
+ /* チャクラ性質 */
+ if(L.nature)for(const n of NATURE_SPOTS)s+=`<g><circle cx="${n[0]}" cy="${n[1]}" r="17" fill="${n[3]}" stroke="#fff" stroke-width="2.6"/><text x="${n[0]}" y="${n[1]+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">${n[2]}</text><text x="${n[0]}" y="${n[1]+33}" text-anchor="middle" font-size="11" font-weight="700" fill="#1B2A4A" stroke="#fff" stroke-width="3" paint-order="stroke">${n[4]}</text></g>`;
+ /* 血継限界分布 */
+ if(L.kekkei)for(const k of KEKKEI_SPOTS){if(k[0]>v)continue;
+  s+=`<g><path d="M${k[1]} ${k[2]-11}l9 11-9 11-9-11z" fill="#FFD21F" stroke="#1B2A4A" stroke-width="2"/><text x="${k[1]}" y="${k[2]+27}" text-anchor="middle" font-size="11" font-weight="800" fill="#7A4A12" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(k[3])}</text></g>`;}
+ /* 部隊・戦線 */
+ if(L.division&&v>=54&&v<=72)for(const d of DIVISIONS){if(d[0]>v)continue;
+  s+=`<g><rect x="${d[1]-34}" y="${d[2]-15}" width="68" height="30" rx="8" fill="#1B2A4A" stroke="#FFD21F" stroke-width="2"/><text x="${d[1]}" y="${d[2]-1}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">${d[3]}</text><text x="${d[1]}" y="${d[2]+12}" text-anchor="middle" font-size="10" fill="#FFD21F">${d[4]}</text></g>`;}
+ /* 移動ルート */
+ if(L.route){const r=MAP_ROUTES.find(x=>x.id===S.mapRoute);
+  if(r&&r.debut<=v){const stops=r.stops.filter(st=>st[0]<=v);
+   if(stops.length>1)s+=`<path d="M${stops.map(st=>st[1]+" "+st[2]).join(" L")}" fill="none" stroke="#F06292" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+   stops.forEach((st,i)=>{s+=`<g><circle cx="${st[1]}" cy="${st[2]}" r="11" fill="#F06292" stroke="#fff" stroke-width="2.6"/><text x="${st[1]}" y="${st[2]+4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${i+1}</text><text x="${st[1]}" y="${st[2]-17}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#AD1457" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(st[3])}</text></g>`;});}}
+ /* 尾獣・人柱力 */
+ if(L.bijuu)for(const b of BIJUU){let curB=null;for(const t of b.tl)if(t[0]<=v)curB=t;if(!curB)continue;
+  s+=`<g><circle cx="${curB[1]+26}" cy="${curB[2]-24}" r="14" fill="#7A4A8C" stroke="#fff" stroke-width="2.6"/><text x="${curB[1]+26}" y="${curB[2]-19}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">尾</text><text x="${curB[1]+26}" y="${curB[2]-44}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4A2A5C" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(curB[3])}</text></g>`;}
+ /* 里ピン */
+ for(const vil of VILLAGES)if(vil.debut<=v)s+=villageSymSVG(vil);
+ /* 事件ピン */
+ if(L.events)evs.forEach(e=>{const i=EVENTS.indexOf(e);const active=cur&&EVENTS.indexOf(cur)===i;
+  s+=`<g class="pin" onclick="openEvent(${i})">${active?`<circle cx="${e.x}" cy="${e.y}" r="19" fill="none" stroke="#C8372D" stroke-width="3"><animate attributeName="r" values="14;23;14" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;.25;1" dur="1.4s" repeatCount="indefinite"/></circle>`:""}<circle cx="${e.x}" cy="${e.y}" r="17" fill="transparent"/><circle cx="${e.x}" cy="${e.y}" r="9.5" fill="${active?"#C8372D":"var(--accent)"}" stroke="#fff" stroke-width="2.4"/><text x="${e.x}" y="${e.y+4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${e.vol}</text><title>${esc(e.title)}</title></g>`;});
+ s+="</g></svg>";
+ const layerDefs=[["events","事件"],["bijuu","尾獣・人柱力"],["kekkei","血継限界分布"],["nature","チャクラ性質"],["route","移動ルート"],["division","部隊・戦線"]];
+ const routes=MAP_ROUTES.filter(r=>r.debut<=v);
+ if(!routes.some(r=>r.id===S.mapRoute)&&routes.length)S.mapRoute=routes[0].id;
+ return `<section class="card"><h2>忍界マップ<span class="en">WORLD MAP</span></h2>
+ <p class="note" style="font-size:12.5px;color:var(--ink)"><b>${volLabel(v)}時点：</b>${mapEraNote()}</p>
+ <div class="chips">${layerDefs.map(d=>`<button class="chip" aria-pressed="${!!L[d[0]]}" onclick="setMapLayer('${d[0]}')">${d[1]}</button>`).join("")}</div>
+ ${L.route?`<div class="row" style="margin:2px 0 8px"><label class="note">ルート <select aria-label="移動ルート" onchange="setMapRoute(this.value)">${routes.map(r=>`<option value="${r.id}" ${S.mapRoute===r.id?"selected":""}>${r.label}</option>`).join("")}</select></label></div>`:""}
+ ${L.division&&v<54?`<p class="note">部隊配置はまだ表示されません。</p>`:""}
+ ${L.division&&v>72?`<p class="note">忍連合は解散し、五影の協調体制に移っています。</p>`:""}
+ <div class="mapwrap">${s}<div class="mapctl"><button aria-label="地図を拡大" onclick="mapZoom(.4)">＋</button><button aria-label="地図を縮小" onclick="mapZoom(-.4)">−</button><button aria-label="地図表示をリセット" onclick="mapResetView()">⟲</button></div></div>
+ <div class="mapbar"><button class="btn ghost" onclick="mapEventStep(-1)">◀ 前の事件</button><button class="btn" onclick="mapPlayToggle()">${_mapTimer?"■ 停止":"▶ 事件を時系列再生"}</button><button class="btn ghost" onclick="mapEventStep(1)">次の事件 ▶</button></div>
+ <p class="note">五大国の領土・地形・里のシンボルを描いた模式図です。里のピンをタップすると影・人口規模・特徴が、事件ピンをタップすると詳細が開きます。拡大するとドラッグで移動できます（ピンチ・Ctrl＋ホイールも可）。</p>
+ <div class="chips">${VILLAGES.filter(x=>x.debut<=v).map(x=>`<button class="chip" onclick="openVillage('${x.id}')">${esc(x.name)}</button>`).join("")}</div>
+ ${cur&&cur.vol<=v?`<div class="card" style="margin:10px 0 0"><h2>${esc(cur.title)}</h2><dl class="kv"><dt>発生</dt><dd>${volLabel(cur.vol)}（通し${cur.vol}）</dd><dt>場所</dt><dd>${esc(cur.place)}</dd><dt>参加キャラ</dt><dd>${esc(cur.chars)}</dd><dt>概要</dt><dd>${esc(cur.desc)}</dd></dl></div>`:`<p class="note">事件ピンをタップするか、時系列再生で戦いの流れを追えます。</p>`}
  </section>`;}
 function visibleJutsu(){return JUTSU.filter(j=>j.debut<=S.vol);}
 function jutsuUsers(j){const seen=new Set();return j.users.filter(u=>u[1]<=S.vol).map(u=>byId(u[0])).filter(c=>c&&c.debut<=S.vol&&!seen.has(c.id)&&seen.add(c.id));}
