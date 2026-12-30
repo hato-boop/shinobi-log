@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SHINOBI LOG</title>
+<meta name="theme-color" content="#18181B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SHINOBI LOG">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{--ink:#18181B;--paper:#F7F5F0;--card:#FFFDF8;--line:#DDD6C8;--shu:#C8372D;--blue:#0EA5E9;--accent:#C8372D;--muted:#6B675E;--chip:#EFE9DC}
+body.boruto{--paper:#EEF4F8;--card:#FFFFFF;--line:#B9D9EA;--accent:#0EA5E9;--chip:#E0F2FE;--muted:#52606B}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Mincho ProN","Yu Mincho",serif;transition:background .5s}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:480px;margin:0 auto;padding:0 14px calc(86px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.hrow{max-width:480px;margin:0 auto;padding:10px 14px 6px;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;flex:none}
+h1{font-size:19px;letter-spacing:.14em;margin:0;font-family:ui-monospace,Menlo,monospace}
+.sub{font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+.iconbtn{margin-left:auto;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font-size:16px}
+.iconbtn+.iconbtn{margin-left:6px}
+.sliderbar{max-width:480px;margin:0 auto;padding:4px 14px 10px}
+.volrow{display:flex;align-items:baseline;gap:8px}
+.vol{font-size:17px;font-weight:700;color:var(--accent)}
+.era{font-size:11.5px;color:var(--muted)}
+.step{margin-left:auto;display:flex;gap:6px}
+.step button{width:30px;height:26px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+.ticks{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(24,24,27,.05)}
+body.boruto .card{border-radius:6px;box-shadow:0 0 0 1px rgba(14,165,233,.12),0 2px 10px rgba(14,165,233,.10)}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:.06em}
+h2 .en{font-family:ui-monospace,monospace;font-size:10px;color:var(--muted);letter-spacing:.15em;margin-left:6px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.6}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:12px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.search{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:8px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.char{border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--card);text-align:left;width:100%;color:var(--ink)}
+.avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;margin-bottom:7px;box-shadow:0 0 0 1px var(--line)}
+.cname{font-weight:700;font-size:14.5px}
+.cmeta{font-size:11px;color:var(--muted);line-height:1.55;margin-top:2px}
+.badge{display:inline-block;font-size:10px;border-radius:999px;padding:1px 7px;background:var(--chip);margin:2px 3px 0 0}
+.badge.red{background:#FBE3E0;color:var(--shu)}
+.badge.blue{background:#E0F2FE;color:#0369A1}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.navin{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{background:none;border:0;padding:7px 0 6px;color:var(--muted);font-size:10.5px;line-height:1.25}
+nav button .ic{display:block;font-size:17px}
+nav button[aria-current=true]{color:var(--accent);font-weight:700}
+select,input[type=text],input[type=number],textarea{padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
+.rank{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px dashed var(--line);width:100%;background:none;border-top:0;border-left:0;border-right:0;text-align:left;color:var(--ink)}
+.rank:last-child{border-bottom:0}
+.rno{font-family:ui-monospace,monospace;width:26px;color:var(--accent);font-weight:700}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--blue))}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(24,24,27,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:480px;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h2{font-size:19px}
+.close{float:right;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:5px 10px;font-size:13px;margin:10px 0}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.tree{margin:6px 0 14px}
+.tnode{display:flex;gap:9px;align-items:flex-start}
+.tdot{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:2px}
+.tline{width:2px;height:20px;background:var(--line);margin-left:12px}
+.tnode.locked{opacity:.45}.tnode.locked .tdot{background:var(--muted)}
+.qopt{display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
+.progress{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:var(--accent)}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+label.f input,label.f select,label.f textarea{width:100%;margin-top:3px;color:var(--ink)}
+.pin{cursor:pointer}
+@media(max-width:390px){h1{font-size:17px}.grid{gap:7px}.char{padding:9px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hrow">
+  <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#18181B"/><path d="M32 14a18 18 0 1 1-18 18 14 14 0 1 0 14-14 10 10 0 1 1-10 10 6.5 6.5 0 1 0 6.5-6.5" fill="none" stroke="#F7F5F0" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="32" r="3.4" fill="#C8372D"/></svg>
+  <div><h1>SHINOBI LOG</h1><div class="sub">忍界年表・名鑑・継承 / PWA v1.0</div></div>
+  <button class="iconbtn" aria-label="検索" onclick="focusSearch()">⌕</button>
+  <button class="iconbtn" aria-label="設定" onclick="openSettings()">⚙</button>
+ </div>
+ <div class="sliderbar">
+  <div class="volrow"><span class="vol" id="volLabel"></span><span class="era" id="eraLabel"></span>
+   <span class="step"><button aria-label="1巻戻る" onclick="stepVol(-1)">−</button><button aria-label="1巻進む" onclick="stepVol(1)">＋</button></span></div>
+  <input type="range" id="volSlider" min="1" max="97" step="1" aria-label="忍界年表スライダー" oninput="setVol(+this.value)">
+  <div class="ticks"><span>NARUTO 1</span><span>少年篇27</span><span>疾風伝72</span><span>BORUTO 20</span><span>TBV</span></div>
+ </div>
+</header>
+<main class="wrap" id="app"></main>
+<nav><div class="navin" id="nav"></div></nav>
+<div id="modal"></div>
+<script>
+"use strict";
+const AXES=["忍","体","幻","賢","力","速","精","印"];
+const AFFILS=["木ノ葉","砂","霧","雲","岩","雨","暁","殻","大筒木","その他"];
+const GENS=["親世代","子世代","伝説・先代"];
+const ELEMS=["火","風","雷","土","水","陰陽"];
+function mk(id,name,ini,color,gen,elem,debut,stats,power,desc,hist,jutsu,rel){return{id,name,ini,color,gen,elem,debut,stats,power,desc,hist,jutsu,rel:rel||[]}}
+const CHARS=[
+mk("naruto","うずまきナルト","ナ","#E8760A","親世代",["風","陰陽"],1,[4,3.5,2,3,3.5,4,5,1.5],900000,"九尾の人柱力から七代目火影へ。",[[1,"木ノ葉","下忍・九尾の人柱力"],[27,"木ノ葉","修行の旅へ"],[54,"木ノ葉","九尾チャクラモード"],[67,"木ノ葉","六道仙人モード"],[72,"木ノ葉","七代目火影"],[92,"木ノ葉","重粒子モード後・九喇嘛喪失"],[93,"木ノ葉","全能により死亡したと認識され封印中"]],[[1,"多重影分身の術"],[20,"螺旋丸"],[42,"風遁・螺旋手裏剣"],[48,"仙人モード"]],["sasuke","sakura","kakashi","jiraiya","hinata","boruto"]),
+mk("sasuke","うちはサスケ","サ","#3B3B98","親世代",["火","雷","陰陽"],1,[5,3.5,4,3.5,3.5,4.5,4,4],850000,"うちは一族の生き残り。復讐から影の守護者へ。",[[1,"木ノ葉","下忍・写輪眼"],[24,"音","大蛇丸のもとへ"],[43,"暁","万華鏡写輪眼"],[62,"暁","永遠の万華鏡写輪眼"],[67,"その他","輪廻眼"],[72,"木ノ葉","放浪・贖罪の旅"],[93,"その他","全能後ボルトを助け木と同化"]],[[5,"火遁・豪火球の術"],[13,"千鳥"],[43,"天照"],[67,"天手力"]],["naruto","sakura","itachi","kakashi","sarada"]),
+mk("sakura","春野サクラ","桜","#E58AA5","親世代",["土","水","陰陽"],1,[3,3,3.5,4,3,3,2.5,4],60000,"医療忍術と怪力を極めた第七班のくノ一。",[[1,"木ノ葉","下忍"],[28,"木ノ葉","医療忍者"],[64,"木ノ葉","百豪の印"],[72,"木ノ葉","医療班の要"]],[[28,"掌仙術"],[64,"百豪の術"]],["naruto","sasuke","tsunade","sarada"]),
+mk("kakashi","はたけカカシ","カ","#5B7C99","親世代",["雷","土","水","火"],1,[5,4.5,4,5,3.5,4.5,3.5,5],90000,"コピー忍者。第七班担当から六代目火影へ。",[[1,"木ノ葉","上忍・写輪眼"],[29,"木ノ葉","万華鏡写輪眼・神威"],[72,"木ノ葉","六代目火影"],[73,"木ノ葉","前火影"]],[[4,"雷切"],[29,"神威"]],["naruto","sasuke","sakura","obito","minato","guy"]),
+mk("iruka","うみのイルカ","イ","#8A6D3B","親世代",["火","水"],1,[3,3,2.5,4,2.5,3,3,3],800,"忍者学校の教師。ナルトを最初に認めた大人。",[[1,"木ノ葉","中忍・教師"],[73,"木ノ葉","忍者学校校長"]],[[1,"忍具の扱い"]],["naruto"]),
+mk("hiruzen","猿飛ヒルゼン","猿","#7A5C3E","伝説・先代",["火","土","水","風","雷"],1,[5,3.5,3,5,3,3,3,5],40000,"三代目火影。忍の神と呼ばれた教授。",[[1,"木ノ葉","三代目火影"],[14,"木ノ葉","大蛇丸戦で死亡"],[63,"木ノ葉","穢土転生で参戦"],[70,"木ノ葉","昇天"]],[[14,"五遁大連弾の術"],[14,"屍鬼封尽"]],["orochimaru","jiraiya","tsunade"]),
+mk("hinata","日向ヒナタ","雛","#9B8EC4","親世代",["火","雷"],4,[3,3.5,2.5,3.5,2.5,3,2.5,3.5],20000,"日向宗家の長女。白眼と柔拳の使い手。",[[4,"木ノ葉","下忍・白眼"],[45,"木ノ葉","ペインに立ち向かう"],[72,"木ノ葉","ナルトと結婚"],[93,"木ノ葉","全能により封印中"]],[[45,"柔歩双獅拳"]],["naruto","neji","boruto","himawari"]),
+mk("shikamaru","奈良シカマル","鹿","#4E6B4E","親世代",["火","土","陰陽"],4,[3,2.5,3,5,2,2.5,3,3.5],15000,"影真似と先読みの頭脳を持つ参謀。",[[4,"木ノ葉","下忍"],[24,"木ノ葉","中忍"],[72,"木ノ葉","火影補佐"],[93,"木ノ葉","八代目火影代理"]],[[10,"影真似の術"],[39,"影縫いの術"]],["naruto","asuma","choji","ino","shikadai"]),
+mk("ino","山中いの","い","#C9A227","親世代",["土","水","陰陽"],4,[2.5,2.5,3,3,2.5,3,3,3],9000,"心転身と感知・通信を担う山中一族。",[[4,"木ノ葉","下忍"],[64,"木ノ葉","感知通信の要"],[73,"木ノ葉","感知班長"]],[[10,"心転身の術"],[64,"心伝身の術"]],["sakura","shikamaru","choji","inojin"]),
+mk("choji","秋道チョウジ","蝶","#B5651D","親世代",["火","土","陰陽"],4,[3,3.5,1.5,2,4.5,2.5,3,1.5],18000,"倍化の術を使う秋道一族。",[[4,"木ノ葉","下忍"],[59,"木ノ葉","蝶モード覚醒"],[73,"木ノ葉","上忍"]],[[10,"肉弾戦車"],[59,"蝶弾爆撃"]],["shikamaru","ino","chocho"]),
+mk("kiba","犬塚キバ","牙","#6B4E71","親世代",["土"],4,[3,3.5,2,2,3,4.5,2.5,2],9000,"忍犬・赤丸と組む追跡の達人。",[[4,"木ノ葉","下忍"],[73,"木ノ葉","警察部隊"]],[[10,"牙通牙"]],["hinata","shino"]),
+mk("shino","油女シノ","蟲","#556B2F","親世代",["火","土"],4,[3,2.5,2.5,4,2,3,3.5,3],10000,"寄壊蟲を操る油女一族。",[[4,"木ノ葉","下忍"],[73,"木ノ葉","忍者学校教師"]],[[10,"蟲玉"]],["hinata","kiba"]),
+mk("gaara","我愛羅","愛","#A0522D","親世代",["風","雷","土"],5,[5,3,2.5,4,2.5,3,5,4],120000,"砂の人柱力から五代目風影へ。",[[5,"砂","一尾の人柱力"],[28,"砂","五代目風影"],[31,"砂","尾獣を奪われ死亡→復活"]],[[5,"砂縛柩"],[28,"砂漠浮遊"]],["naruto","temari","kankuro"]),
+mk("lee","ロック・リー","リ","#2E7D32","親世代",[],5,[1,5,1,2.5,3.5,5,3,1],25000,"体術のみで戦う努力の天才。",[[5,"木ノ葉","下忍・体術専門"],[10,"木ノ葉","八門遁甲・裏蓮華"],[73,"木ノ葉","上忍"]],[[10,"表蓮華"],[64,"朝孔雀"]],["guy","neji","tenten"]),
+mk("neji","日向ネジ","寧","#7E7E9E","親世代",["火","土","水"],5,[3.5,4.5,2,3.5,2.5,4.5,3.5,4],20000,"日向分家の天才。運命を乗り越えた。",[[5,"木ノ葉","下忍・白眼"],[28,"木ノ葉","上忍"],[64,"木ノ葉","第四次忍界大戦で死亡"]],[[10,"八卦六十四掌"],[10,"回天"]],["hinata","lee","tenten"]),
+mk("tenten","テンテン","天","#C2185B","親世代",["火"],5,[3.5,3.5,1.5,3,2,3.5,2.5,4],8000,"忍具の達人。",[[5,"木ノ葉","下忍"],[73,"木ノ葉","忍具店経営"]],[[10,"双昇龍"]],["lee","neji"]),
+mk("orochimaru","大蛇丸","蛇","#6A7F4F","伝説・先代",["風","雷","土","水","火","陰陽"],6,[5,3.5,5,5,3.5,4.5,3.5,5],150000,"三忍の一人。不老不死を追う研究者。",[[6,"音","音隠れの里創設者"],[14,"音","両腕を封印される"],[43,"音","サスケに敗北・吸収"],[62,"その他","復活・木ノ葉に協力"],[73,"その他","ミツキの親"]],[[14,"穢土転生"],[43,"八岐の術"]],["jiraiya","tsunade","sasuke","kabuto","mitsuki"]),
+mk("kabuto","薬師カブト","兜","#8D9B9B","親世代",["土","水","陰陽"],4,[4.5,3.5,4.5,5,3,4,4,4.5],130000,"医療忍術と穢土転生を極めたスパイ。",[[4,"木ノ葉","下忍を装うスパイ"],[20,"音","大蛇丸の右腕"],[52,"暁","仙人モード・穢土転生の術者"],[61,"木ノ葉","イザナミで改心"],[73,"木ノ葉","孤児院院長"]],[[52,"穢土転生"],[61,"仙法・白激の術"]],["orochimaru","itachi","sasuke"]),
+mk("jiraiya","自来也","自","#C0392B","伝説・先代",["火","土","水","風","陰陽"],12,[5,4.5,3,4.5,4.5,4.5,5,4.5],140000,"三忍の一人。ナルトとミナトの師。",[[12,"木ノ葉","三忍・放浪の作家"],[41,"木ノ葉","ペイン戦で死亡"]],[[17,"螺旋丸"],[41,"仙人モード"]],["naruto","minato","tsunade","orochimaru","nagato"]),
+mk("tsunade","綱手","綱","#2E8B57","伝説・先代",["火","土","水","雷","陰陽"],18,[5,5,3.5,5,5,3.5,4,4],130000,"三忍の一人。五代目火影。",[[18,"木ノ葉","三忍"],[19,"木ノ葉","五代目火影"],[72,"木ノ葉","前火影"]],[[19,"創造再生"],[64,"百豪の術"]],["sakura","jiraiya","orochimaru","hashirama"]),
+mk("itachi","うちはイタチ","鼬","#4A4A6A","親世代",["火","水","風","陰陽"],17,[5,4.5,5,5,3.5,5,2.5,5],160000,"一族を背負い影で里を守った天才。",[[17,"暁","暁・万華鏡写輪眼"],[43,"暁","サスケ戦で死亡"],[57,"暁","穢土転生で復活"],[61,"木ノ葉","イザナミでカブトを止め昇天"]],[[17,"月読"],[17,"天照"],[43,"須佐能乎"],[61,"イザナミ"]],["sasuke","kisame","shisui"]),
+mk("kisame","干柿鬼鮫","鮫","#1F6F8B","親世代",["水","土","火","風"],17,[5,4.5,2.5,3.5,5,4,5,3.5],110000,"尾獣なき尾獣。大刀・鮫肌の使い手。",[[17,"暁","暁のメンバー"],[54,"暁","ガイ戦で自決"]],[[17,"水遁・水鮫弾の術"],[54,"水遁・大鮫弾の術"]],["itachi","guy"]),
+mk("guy","マイト・ガイ","ガ","#1E8449","親世代",["火","雷"],5,[3,5,3,3,5,5,5,3],200000,"木ノ葉の碧い猛獣。夜ガイ。",[[5,"木ノ葉","上忍"],[54,"木ノ葉","昼虎"],[68,"木ノ葉","八門遁甲の陣で重傷"],[73,"木ノ葉","車椅子生活"]],[[54,"昼虎"],[68,"夕象"],[68,"夜ガイ"]],["kakashi","lee"]),
+mk("temari","テマリ","手","#B7950B","親世代",["風"],5,[4,3,2.5,4,3.5,3,3.5,4],30000,"大鉄扇で風遁を操る砂のくノ一。",[[5,"砂","下忍"],[72,"木ノ葉","シカマルと結婚"]],[[10,"風遁・大カマイタチの術"]],["gaara","kankuro","shikamaru","shikadai"]),
+mk("kankuro","カンクロウ","傀","#5D4037","親世代",["風","雷","土"],5,[4,3,3,4,3,3.5,3.5,4],25000,"傀儡師。",[[5,"砂","下忍・傀儡師"],[73,"砂","風影の側近"]],[[10,"黒秘技・機々一発"]],["gaara","temari"]),
+mk("minato","波風ミナト","波","#D4AC0D","伝説・先代",["風","雷","火","陰陽"],27,[5,4.5,3.5,5,3.5,5,4,5],180000,"四代目火影。黄色い閃光。螺旋丸の開発者。",[[27,"木ノ葉","四代目火影（回想）"],[63,"木ノ葉","穢土転生で参戦"],[70,"木ノ葉","昇天"]],[[27,"飛雷神の術"],[47,"螺旋丸"],[47,"屍鬼封尽"]],["naruto","kakashi","obito","jiraiya","kushina"]),
+mk("obito","うちはオビト","帯","#616A6B","親世代",["火","土","水","風","雷","陰陽"],27,[5,4,4,4,3,5,4,4],400000,"カカシの親友から暁の黒幕、そして救世主へ。",[[27,"木ノ葉","下忍（外伝）"],[43,"暁","トビとして暗躍"],[61,"暁","正体判明"],[66,"暁","十尾の人柱力"],[70,"木ノ葉","カグヤ戦で死亡"]],[[43,"神威"],[66,"求道玉"]],["kakashi","rin","madara","naruto"]),
+mk("rin","のはらリン","凛","#A569BD","親世代",["火","水","陰陽"],27,[3,2.5,3,4,2.5,3,3,4],3000,"ミナト班の医療忍者。",[[27,"木ノ葉","中忍・医療忍者"],[63,"木ノ葉","死亡の真相が判明"]],[[27,"掌仙術"]],["kakashi","obito"]),
+mk("sai","サイ","サ","#7FB3D5","親世代",["火","土","水","陰陽"],32,[3.5,3.5,3,3.5,3,3.5,3,4],22000,"根出身の超獣偽画の使い手。",[[32,"木ノ葉","根・第七班加入"],[72,"木ノ葉","いのと結婚"],[73,"木ノ葉","暗部隊長"]],[[32,"超獣偽画"]],["naruto","sakura","ino","inojin"]),
+mk("yamato","ヤマト","大","#6E8B3D","親世代",["土","水"],32,[4.5,4,3.5,4,3,4,3.5,4.5],45000,"柱間の細胞を持つ木遁の使い手。",[[32,"木ノ葉","暗部・第七班隊長代理"],[60,"暁","カブトに捕獲"],[70,"木ノ葉","救出"],[73,"木ノ葉","大蛇丸の監視"]],[[32,"木遁・四柱家の術"]],["kakashi","naruto"]),
+mk("asuma","猿飛アスマ","飛","#935116","親世代",["火","風","陰陽"],10,[4.5,4.5,3,4.5,3.5,4.5,3.5,4.5],35000,"第十班担当上忍。守護忍十二士。",[[10,"木ノ葉","上忍"],[38,"木ノ葉","飛段戦で死亡"],[57,"暁","穢土転生で参戦"]],[[38,"風遁・翠嵐烈風"]],["shikamaru","ino","choji","hiruzen"]),
+mk("nagato","長門（ペイン）","門","#884EA0","親世代",["火","風","雷","土","水","陰陽"],41,[5,4,4,4.5,3,4.5,5,5],250000,"輪廻眼の持ち主。暁のリーダー。",[[41,"雨","暁リーダー・ペイン六道"],[48,"雨","輪廻天生で死亡"],[57,"暁","穢土転生で参戦"]],[[41,"神羅天征"],[47,"地爆天星"],[48,"輪廻天生の術"]],["konan","jiraiya","naruto","yahiko"]),
+mk("konan","小南","南","#5DADE2","親世代",["土","水","風","陰陽"],41,[4.5,4,4,4.5,3,4,4,4.5],90000,"紙遁の使い手。暁の天使。",[[41,"雨","暁のメンバー"],[54,"雨","トビ戦で死亡"]],[[54,"神の紙者の術"]],["nagato","yahiko","jiraiya"]),
+mk("yahiko","弥彦","弥","#CA6F1E","伝説・先代",["水"],41,[4,3.5,3,4,3,3.5,3.5,3.5],20000,"暁の創設者。",[[41,"雨","暁創設者（回想）"],[48,"雨","死亡の過去が判明"]],[[41,"水遁・水乱波"]],["nagato","konan","jiraiya"]),
+mk("killerb","キラービー","蜂","#7D6608","親世代",["雷","水"],42,[5,5,3,3.5,5,4.5,5,4],170000,"八尾の人柱力。ラップを愛する雲の忍。",[[42,"雲","八尾の人柱力"],[54,"雲","ナルトの師"]],[[42,"尾獣玉"],[54,"雷犂熱刀"]],["naruto","ay"]),
+mk("ay","エー（四代目雷影）","雷","#2E86C1","親世代",["雷","土","水"],46,[5,5,2,3,5,5,4,3.5],160000,"雷遁チャクラモードの四代目雷影。",[[46,"雲","四代目雷影"],[73,"雲","前雷影"]],[[46,"雷遁チャクラモード"]],["killerb"]),
+mk("onoki","オオノキ","土","#A04000","伝説・先代",["土","風","火"],46,[5,3,3,5,3,3.5,3,5],120000,"両天秤の三代目土影。塵遁の使い手。",[[46,"岩","三代目土影"],[73,"岩","前土影"],[82,"岩","死亡"]],[[46,"塵遁・原界剥離の術"]],["madara"]),
+mk("mei","照美メイ","冥","#148F77","親世代",["水","火","土"],46,[5,3.5,3.5,4,3,3.5,3.5,5],100000,"溶遁と沸遁を持つ五代目水影。",[[46,"霧","五代目水影"],[73,"霧","前水影"]],[[46,"溶遁・溶怪の術"],[46,"沸遁・巧霧の術"]],[]),
+mk("danzo","志村ダンゾウ","団","#515A5A","伝説・先代",["風","火","土","水","陰陽"],46,[5,3.5,4,4.5,3,4,3.5,5],110000,"根の創設者。",[[46,"木ノ葉","火影代理候補"],[50,"木ノ葉","サスケ戦で死亡"]],[[50,"風遁・真空波"],[50,"イザナギ"]],["hiruzen","sasuke","shisui"]),
+mk("shisui","うちはシスイ","瞬","#4A6FA5","伝説・先代",["火","風","雷","陰陽"],55,[5,4,5,4.5,3,5,3.5,4.5],100000,"瞬身のシスイ。別天神の持ち主。",[[55,"木ノ葉","うちはの天才（回想）"],[61,"木ノ葉","自決の過去が判明"]],[[55,"別天神"]],["itachi","danzo"]),
+mk("kushina","うずまきクシナ","玖","#C0392B","伝説・先代",["風","水","陰陽"],47,[4.5,3.5,3,4,3.5,4,5,4.5],60000,"先代九尾の人柱力。封印術の名手。",[[47,"木ノ葉","九尾事件で死亡（回想）"]],[[53,"金剛封鎖"]],["naruto","minato"]),
+mk("hashirama","千手柱間","柱","#7E5109","伝説・先代",["土","水","火","風","雷","陰陽"],14,[5,5,3,4,5,4.5,5,5],500000,"初代火影。忍の神。",[[14,"木ノ葉","初代火影（穢土転生）"],[63,"木ノ葉","穢土転生で参戦"],[70,"木ノ葉","昇天"]],[[14,"木遁・樹界降誕"],[65,"仙法・木遁・真数千手"]],["madara","tobirama","tsunade"]),
+mk("tobirama","千手扉間","扉","#21618C","伝説・先代",["水","土","火","風","雷","陰陽"],14,[5,4.5,4,5,3.5,5,4.5,5],300000,"二代目火影。飛雷神の開発者。",[[14,"木ノ葉","二代目火影（穢土転生）"],[63,"木ノ葉","穢土転生で参戦"],[70,"木ノ葉","昇天"]],[[14,"水遁・水龍弾の術"],[65,"飛雷神斬り"]],["hashirama","hiruzen","minato"]),
+mk("madara","うちはマダラ","斑","#922B21","伝説・先代",["火","風","雷","土","水","陰陽"],43,[5,5,5,5,5,5,5,5],800000,"うちはの伝説。無限月読を企てた男。",[[43,"暁","名を騙る存在"],[59,"暁","穢土転生で復活"],[66,"暁","輪廻転生・十尾の人柱力"],[70,"暁","死亡"]],[[59,"天碍震星"],[65,"輪墓・辺獄"],[69,"無限月読"]],["hashirama","obito"]),
+mk("kaguya","大筒木カグヤ","輝","#AEB6BF","伝説・先代",["火","風","雷","土","水","陰陽"],69,[5,5,5,4,5,5,5,5],1200000,"卯の女神。チャクラの始祖。",[[69,"大筒木","無限月読で復活"],[72,"大筒木","六道・地爆天星で封印"]],[[69,"共殺の灰骨"],[70,"天之御中"]],["hagoromo"]),
+mk("hagoromo","大筒木ハゴロモ","羽","#808B96","伝説・先代",["火","風","雷","土","水","陰陽"],67,[5,5,5,5,5,5,5,5],1000000,"六道仙人。忍宗の開祖。",[[67,"その他","精神世界で力を授ける"]],[[67,"陰陽遁"]],["kaguya","naruto","sasuke"]),
+mk("boruto","うずまきボルト","ボ","#2E86C1","子世代",["雷","風","水"],73,[4,4,3,4,3.5,4.5,4,4],700000,"ナルトの息子。楔と浄眼を宿す新世代の忍。",[[73,"木ノ葉","下忍・新第七班"],[82,"木ノ葉","楔の覚醒"],[92,"木ノ葉","全能で立場逆転・里を追われる"],[93,"その他","放浪・飛雷神と螺旋丸渦彦を習得"]],[[73,"螺旋丸"],[75,"消える螺旋丸"],[93,"螺旋丸「渦彦」"],[93,"飛雷神の術"]],["naruto","hinata","sarada","mitsuki","kawaki","sasuke"]),
+mk("sarada","うちはサラダ","紗","#922B21","子世代",["火","雷","陰陽"],73,[4,4,3.5,4.5,4.5,4,3.5,4.5],80000,"サスケとサクラの娘。火影を目指す。",[[73,"木ノ葉","下忍・写輪眼"],[80,"木ノ葉","三勾玉写輪眼"],[92,"木ノ葉","万華鏡写輪眼開眼"]],[[73,"火遁・豪火球の術"],[80,"千鳥"],[95,"万華鏡写輪眼の瞳術"]],["sasuke","sakura","boruto","mitsuki"]),
+mk("mitsuki","ミツキ","巳","#76B7B2","子世代",["雷","風"],73,[4,4,3,4,3.5,4.5,4.5,4],90000,"大蛇丸の子。仙人モードを使える人造人間。",[[73,"木ノ葉","下忍・新第七班"],[93,"木ノ葉","全能でカワキを太陽と認識"]],[[73,"潜影蛇手"],[78,"仙人モード"]],["orochimaru","boruto","sarada"]),
+mk("kawaki","カワキ","カ","#616A6B","子世代",["火"],78,[4,4.5,2.5,3.5,4.5,4.5,4.5,3],650000,"イッシキの器。楔と科学忍具の体を持つ。",[[78,"殻","殻の器"],[80,"木ノ葉","ナルトの家で暮らす"],[88,"木ノ葉","楔を取り戻す"],[92,"木ノ葉","全能でナルトの息子として認識される"]],[[80,"楔の力"],[88,"少名毘古那"],[88,"大黒天"]],["naruto","boruto","isshiki","eida"]),
+mk("himawari","うずまきヒマワリ","向","#D4AC0D","子世代",["雷","火"],73,[3,3.5,2,3.5,3.5,3.5,4.5,3],120000,"ナルトとヒナタの娘。九喇嘛と共鳴する。",[[73,"木ノ葉","忍者学校生"],[93,"木ノ葉","下忍"],[95,"木ノ葉","九喇嘛と共鳴し尾獣玉"]],[[73,"白眼"],[95,"尾獣玉"]],["naruto","hinata","boruto"]),
+mk("shikadai","奈良シカダイ","代","#4E6B4E","子世代",["風","土","陰陽"],73,[3.5,3,3,5,2.5,3,3.5,4],20000,"シカマルとテマリの息子。",[[73,"木ノ葉","下忍・猪鹿蝶"]],[[73,"影真似の術"]],["shikamaru","temari","inojin","chocho"]),
+mk("inojin","山中いのじん","陣","#B7950B","子世代",["陰陽"],73,[3.5,3,3.5,4,2.5,3.5,3.5,3.5],15000,"サイといのの息子。",[[73,"木ノ葉","下忍・猪鹿蝶"]],[[73,"超獣偽画"],[73,"心転身の術"]],["sai","ino","shikadai"]),
+mk("chocho","秋道チョウチョウ","蝶","#CA6F1E","子世代",["雷","陰陽"],73,[3.5,3.5,2,3,4.5,3,3.5,2.5],18000,"チョウジの娘。",[[73,"木ノ葉","下忍・猪鹿蝶"]],[[73,"部分倍化の術"]],["choji","shikadai"]),
+mk("sumire","笹目スミレ","菫","#7D3C98","子世代",["水"],74,[3.5,3,3,4.5,2.5,3.5,3.5,4],25000,"鵺を宿す元根の忍。科学忍具班へ。",[[74,"木ノ葉","学級委員・鵺事件"],[82,"木ノ葉","科学忍具班"]],[[74,"水遁・水龍弾の術"]],["boruto"]),
+mk("momoshiki","大筒木モモシキ","桃","#AEB6BF","伝説・先代",["火","風","雷","土","水","陰陽"],74,[5,5,4,4,5,5,5,5],900000,"チャクラの実を狙う大筒木。ボルトに楔を刻んだ。",[[74,"大筒木","中忍試験襲撃・消滅"],[82,"大筒木","楔としてボルトに宿る"]],[[74,"高皇産霊尊"]],["boruto","kinshiki"]),
+mk("kinshiki","大筒木キンシキ","金","#922B21","伝説・先代",["火","風","雷","土","水"],74,[5,5,3,3.5,5,4.5,5,4],600000,"モモシキの相棒。",[[74,"大筒木","モモシキに吸収される"]],[[74,"武器生成"]],["momoshiki"]),
+mk("isshiki","大筒木イッシキ","式","#2C3E50","伝説・先代",["火","陰陽"],82,[5,5,4,5,5,5,5,5],1500000,"殻の首領ジゲンの正体。",[[82,"殻","ジゲンとして殻を率いる"],[86,"殻","本体復活"],[87,"殻","寿命で消滅"]],[[86,"少名毘古那"],[86,"大黒天"]],["kawaki","code","amado"]),
+mk("code","コード","コ","#C0392B","子世代",["陰陽"],84,[4.5,5,3,3.5,5,5,4.5,3.5],800000,"白き楔を持つ殻の内陣。十尾を操る。",[[84,"殻","殻の内陣・白き楔"],[88,"殻","リミッター解除"],[93,"その他","十尾を分裂させ神樹を生む"]],[[88,"爪痕"],[93,"十尾の操作"]],["isshiki","eida","daemon","jura"]),
+mk("eida","エイダ","エ","#D988B9","子世代",["陰陽"],87,[3,3,5,4,3,4,5,3],300000,"神術・全能と千里眼を持つ人造人間。",[[87,"殻","殻の人造人間"],[90,"木ノ葉","木ノ葉に滞在"],[92,"木ノ葉","全能で立場逆転を起こす"]],[[87,"千里眼"],[92,"全能"]],["daemon","kawaki","code","boruto"]),
+mk("daemon","デイモン","デ","#5DADE2","子世代",["陰陽"],87,[4,5,3,3,5,5,5,3],900000,"エイダの弟。殺意を反射する神術の持ち主。",[[87,"殻","殻の人造人間"],[90,"木ノ葉","エイダと木ノ葉に滞在"]],[[87,"反射"]],["eida","kawaki"]),
+mk("amado","アマド","天","#7FB3D5","親世代",[],84,[3,2.5,3,5,2,3,3,4],5000,"殻の科学者。科学忍具の開発者。",[[84,"殻","殻の技術者"],[85,"木ノ葉","木ノ葉に亡命"]],[[84,"科学忍具の開発"]],["isshiki","kawaki","koji"]),
+mk("koji","果心居士","果","#935116","親世代",["火","土"],84,[5,4.5,4,4.5,4,4.5,4.5,4.5],200000,"自来也のクローン。十方で未来を視る。",[[84,"殻","殻の内陣"],[86,"殻","イッシキ戦で敗北"],[93,"その他","ボルトの師・十方覚醒"]],[[84,"螺旋丸"],[86,"仙人モード"],[93,"十方"]],["jiraiya","amado","boruto"]),
+mk("delta","デルタ","Δ","#CA6F1E","親世代",[],83,[4,5,2.5,3.5,5,5,4,3],250000,"殻の内陣。破壊光線と再生能力。",[[83,"殻","殻の内陣"],[87,"木ノ葉","再起動され木ノ葉側へ"]],[[83,"破壊光線"]],["amado","naruto"]),
+mk("boro","ボロ","ボ","#6E8B3D","親世代",["水","土","火"],85,[4.5,4,3,4,4.5,4,5,4],180000,"殻の内陣。ウイルスと再生能力。",[[85,"殻","殻の内陣"],[85,"殻","新第七班戦で死亡"]],[[85,"ウイルス"]],["kawaki"]),
+mk("jura","十羅","羅","#922B21","子世代",["陰陽"],93,[5,5,4,4.5,5,5,5,5],1100000,"神樹の人型・十羅。尾獣玉と木遁を操る。",[[93,"その他","神樹として覚醒"]],[[93,"尾獣玉"],[94,"木遁"]],["code","boruto","himawari"]),
+mk("hidari","左（ヒダリ）","左","#3B3B98","子世代",["火","雷"],94,[5,4.5,4,4,4.5,5,4.5,4.5],700000,"サスケを喰った神樹の人型。",[[94,"その他","神樹として覚醒"]],[[94,"千鳥"],[94,"爪痕"]],["sasuke","sarada","jura"])
+];
+const EVENTS=[
+{vol:3,place:"波の国・大橋",x:600,y:300,title:"再不斬・白との戦い",chars:"第七班",desc:"第七班初の命懸けの任務。写輪眼と九尾の力が目覚める。"},
+{vol:12,place:"木ノ葉隠れの里",x:430,y:330,title:"木ノ葉崩し",chars:"三代目火影・大蛇丸",desc:"中忍試験決勝で音と砂が襲撃。三代目が命を落とす。"},
+{vol:23,place:"終末の谷",x:470,y:270,title:"ナルト対サスケ",chars:"ナルト・サスケ",desc:"里を去るサスケと止めるナルトの決戦。"},
+{vol:41,place:"雨隠れの里",x:330,y:300,title:"自来也対ペイン",chars:"自来也・長門",desc:"暁の正体を探る自来也が散る。"},
+{vol:47,place:"木ノ葉隠れの里",x:430,y:330,title:"ペイン襲撃",chars:"ナルト・長門",desc:"里が壊滅するも、ナルトが長門の心を変える。"},
+{vol:50,place:"鉄の国",x:430,y:150,title:"五影会談・ダンゾウ戦",chars:"サスケ・ダンゾウ",desc:"サスケが会談を襲撃しダンゾウを倒す。"},
+{vol:54,place:"亀島",x:640,y:420,title:"鬼鮫対ガイ",chars:"ガイ・鬼鮫",desc:"昼虎が炸裂。鬼鮫は情報を守り自決する。"},
+{vol:59,place:"忍界大戦・各地",x:500,y:250,title:"第四次忍界大戦開戦",chars:"忍連合・暁",desc:"穢土転生の大軍と白ゼツ軍団が各地で激突。"},
+{vol:65,place:"忍界大戦・主戦場",x:520,y:230,title:"十尾復活",chars:"ナルト・オビト・マダラ",desc:"十尾が復活し忍連合が追い詰められる。"},
+{vol:69,place:"忍界大戦・主戦場",x:520,y:210,title:"無限月読・カグヤ復活",chars:"第七班・カグヤ",desc:"全人類が夢に落ち、卯の女神が復活する。"},
+{vol:72,place:"終末の谷",x:470,y:270,title:"最終決戦",chars:"ナルト・サスケ",desc:"二人の最後の戦いと和解の印。"},
+{vol:74,place:"木ノ葉・中忍試験会場",x:430,y:330,title:"モモシキ襲来",chars:"ボルト・ナルト・サスケ",desc:"大筒木が中忍試験を襲撃。ボルトに楔が刻まれる。"},
+{vol:82,place:"殻のアジト",x:300,y:200,title:"楔の覚醒",chars:"ボルト・カワキ",desc:"楔の正体と大筒木の器の秘密が明かされる。"},
+{vol:86,place:"異空間",x:660,y:130,title:"イッシキ戦",chars:"ナルト・サスケ・カワキ",desc:"重粒子モードでイッシキを追い詰める。"},
+{vol:88,place:"木ノ葉近郊",x:455,y:315,title:"コード襲撃",chars:"ボルト・カワキ・コード",desc:"モモシキの顕現と楔の暴走。"},
+{vol:92,place:"木ノ葉隠れの里",x:430,y:330,title:"全能・立場逆転",chars:"カワキ・エイダ・ボルト",desc:"全能によりボルトとカワキの立場が入れ替わる。"},
+{vol:93,place:"木ノ葉隠れの里",x:430,y:330,title:"コード襲撃・神樹覚醒",chars:"ボルト・コード・十羅",desc:"タイムスキップ後、爪痕の軍団が里を襲う。"},
+{vol:95,place:"木ノ葉近郊",x:470,y:300,title:"十羅対ヒマワリ",chars:"ヒマワリ・十羅",desc:"九喇嘛と共鳴したヒマワリが尾獣玉を放つ。"}
+];
+const TREES={
+ blood:{label:"血縁",groups:[
+  {title:"うずまき・波風家",nodes:[["うずまきクシナ",47],["波風ミナト",27],["うずまきナルト",1],["うずまきボルト",73],["うずまきヒマワリ",73]]},
+  {title:"うちは一族",nodes:[["うちはマダラ",43],["うちはイタチ",17],["うちはサスケ",1],["うちはサラダ",73]]},
+  {title:"日向一族",nodes:[["日向ネジ",5],["日向ヒナタ",4],["うずまきヒマワリ（白眼）",73]]},
+  {title:"千手一族",nodes:[["千手柱間",14],["千手扉間",14],["綱手",18]]}]},
+ mentor:{label:"師弟",groups:[
+  {title:"三忍→第七班→新第七班",nodes:[["自来也",12],["波風ミナト",27],["はたけカカシ",1],["うずまきナルト",1],["うずまきボルト",73]]},
+  {title:"医療忍術の系譜",nodes:[["綱手",18],["春野サクラ",1],["うちはサラダ（怪力）",73]]},
+  {title:"蛇の系譜",nodes:[["大蛇丸",6],["薬師カブト",4],["ミツキ",73]]},
+  {title:"影の師弟",nodes:[["うちはサスケ",1],["うずまきボルト",73]]}]},
+ power:{label:"術・力の継承",groups:[
+  {title:"螺旋丸",nodes:[["波風ミナト（開発）",47],["自来也",17],["うずまきナルト",20],["うずまきボルト（消える螺旋丸）",75],["螺旋丸「渦彦」",93]]},
+  {title:"飛雷神の術",nodes:[["千手扉間",65],["波風ミナト",27],["うずまきボルト",93]]},
+  {title:"九尾／尾獣",nodes:[["うずまきクシナ",47],["うずまきナルト",1],["うずまきヒマワリ（共鳴）",95]]},
+  {title:"写輪眼・輪廻眼",nodes:[["うちはマダラ",43],["うちはイタチ",17],["うちはサスケ（輪廻眼）",67],["うちはサラダ（万華鏡）",92]]},
+  {title:"楔",nodes:[["大筒木イッシキ",82],["カワキ",78],["大筒木モモシキ",74],["うずまきボルト",82]]}]}
+};
+const QUESTIONS=[
+{q:"週末の過ごし方で一番しっくりくるのは？",o:[["体を動かして汗を流す","fire","front"],["一人でじっくり考える","water","tactician"],["友達とワイワイ過ごす","wind","support"],["新しい場所を探検する","lightning","stealth"]]},
+{q:"チームで課題に取り組むとき、自然と担う役割は？",o:[["先頭に立って引っ張る","fire","front"],["全体を見て計画を立てる","earth","tactician"],["困っている人をフォローする","water","medic"],["裏方で情報を集める","wind","stealth"]]},
+{q:"ピンチのとき、まず何をする？",o:[["直感で即行動","lightning","front"],["状況を分析してから動く","water","tactician"],["仲間に声をかけて連携する","earth","support"],["気配を消して様子を見る","wind","stealth"]]},
+{q:"大切にしている言葉に近いのは？",o:[["諦めないこと","fire","front"],["冷静な判断","water","tactician"],["仲間との絆","earth","support"],["自由であること","wind","stealth"]]},
+{q:"得意だと思うのは？",o:[["瞬発力と勢い","lightning","front"],["記憶力と知識","earth","tactician"],["人の気持ちを読むこと","water","medic"],["細かい作業と正確さ","earth","stealth"]]},
+{q:"理想の休日の朝は？",o:[["早起きして運動","fire","front"],["本や動画で学ぶ","water","tactician"],["家族や友人と朝食","earth","support"],["静かな場所でぼーっとする","wind","medic"]]},
+{q:"競争の場面では？",o:[["真っ向勝負が燃える","fire","front"],["相手の弱点を突く","lightning","tactician"],["味方を勝たせる動きをする","water","support"],["目立たず確実に勝つ","earth","stealth"]]},
+{q:"新しいことを始めるときは？",o:[["まずやってみる","wind","front"],["調べてから始める","water","tactician"],["誰かと一緒に始める","fire","support"],["道具や環境を整えてから","earth","medic"]]},
+{q:"疲れたときの回復法は？",o:[["美味しいものを食べる","fire","front"],["睡眠をしっかり取る","earth","medic"],["好きな音楽や映像に浸る","water","support"],["自然の中でリセット","wind","stealth"]]},
+{q:"将来の自分に期待するのは？",o:[["誰かを守れる強さ","fire","front"],["誰にも負けない専門性","lightning","tactician"],["信頼される存在","earth","support"],["自由に生きる力","wind","stealth"]]}
+];
+const LS="shinobi-log-v1";
+let S={vol:72,tab:"dex",affil:"すべて",gen:"すべて",elem:"すべて",q:"",mode:"estimated",axisX:"忍",axisY:"賢",cmp:["naruto","sasuke",""],tree:"blood",event:null,diag:null,diagStep:0,diagAns:[],custom:{},added:[],settings:{maxTBV:5}};
+try{const raw=localStorage.getItem(LS);if(raw){const p=JSON.parse(raw);S.vol=p.vol||72;S.custom=p.custom||{};S.added=p.added||[];S.diag=p.diag||null;S.settings=Object.assign(S.settings,p.settings||{});S.mode=p.mode||"estimated";}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify({vol:S.vol,custom:S.custom,added:S.added,diag:S.diag,settings:S.settings,mode:S.mode}));}catch(e){}}
+function maxVol(){return 92+Math.max(1,Math.min(15,S.settings.maxTBV||5));}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function eraOf(v){if(v<=27)return"NARUTO 少年篇";if(v<=72)return"NARUTO 疾風伝";if(v<=92)return"BORUTO 第一部";return"BORUTO TWO BLUE VORTEX";}
+function volLabel(v){if(v<=72)return"NARUTO "+v+"巻";if(v<=92)return"BORUTO "+(v-72)+"巻";return"TBV "+(v-92)+"巻";}
+function allChars(){const base=CHARS.map(c=>Object.assign({},c,S.custom[c.id]||{}));return base.concat(S.added);}
+function visible(){return allChars().filter(c=>c.debut<=S.vol);}
+function byId(id){return allChars().find(c=>c.id===id);}
+function latest(c){let best=null;for(const h of c.hist){if(h[0]<=S.vol&&(!best||h[0]>=best[0]))best=h;}return best||[c.debut,"その他",""];}
+function affilOf(c){return latest(c)[1];}
+function statusOf(c){return latest(c)[2];}
+function jutsuOf(c){return c.jutsu.filter(j=>j[0]<=S.vol).map(j=>j[1]);}
+function total(c){return c.stats.reduce((a,b)=>a+b,0);}
+function fmtPower(p){if(p>=10000)return (Math.round(p/1000)/10).toLocaleString()+"万";return p.toLocaleString();}
+const TABS=[["dex","忍名鑑","巻"],["stats","能力統計","図"],["tree","継承ツリー","系"],["map","忍界マップ","図"],["diag","忍適性診断","診"]];
+function renderNav(){document.getElementById("nav").innerHTML=TABS.map(t=>`<button aria-current="${S.tab===t[0]}" onclick="setTab('${t[0]}')"><span class="ic">${t[2]}</span>${t[1]}</button>`).join("");}
+function renderHead(){document.body.classList.toggle("boruto",S.vol>=73);const sl=document.getElementById("volSlider");sl.max=maxVol();sl.value=S.vol;document.getElementById("volLabel").textContent=volLabel(S.vol);document.getElementById("eraLabel").textContent=eraOf(S.vol)+"（通し"+S.vol+"）";}
+function render(){renderHead();renderNav();document.getElementById("app").innerHTML=renderTab();}
+function setTab(t){S.tab=t;render();window.scrollTo(0,0);}
+function setVol(v){S.vol=Math.max(1,Math.min(maxVol(),v));save();render();}
+function stepVol(d){setVol(S.vol+d);}
+function focusSearch(){S.tab="dex";render();const el=document.getElementById("q");if(el)el.focus();}
+function chipRow(label,items,cur,fn){return `<div class="note" style="margin-top:6px">${label}</div><div class="chips">${items.map(i=>`<button class="chip" aria-pressed="${cur===i}" onclick="${fn}('${i}')">${i}</button>`).join("")}</div>`;}
+function setAffil(v){S.affil=v;render();}function setGen(v){S.gen=v;render();}function setElem(v){S.elem=v;render();}
+function setQ(v){S.q=v;const g=document.getElementById("dexGrid");if(g)g.innerHTML=dexGrid();}
+function avatar(c,size){return `<span class="avatar" style="background:${esc(c.color||"#666")};${size?`width:${size}px;height:${size}px;font-size:${Math.round(size*.42)}px;margin:0`:''}">${esc(c.ini||c.name.slice(0,1))}</span>`;}
+function charCard(c){return `<button class="char" onclick="openChar('${c.id}')">${avatar(c)}<div class="cname">${esc(c.name)}</div><div class="cmeta">${esc(affilOf(c))}・${esc(c.gen)}<br>${esc(statusOf(c))}</div><span class="badge">${esc(c.elem.join("・")||"性質なし")}</span>${S.mode==="estimated"?`<span class="badge blue">戦闘力 ${fmtPower(c.power)}</span>`:`<span class="badge">合計 ${total(c).toFixed(1)}</span>`}</button>`;}
+function dexList(){return visible().filter(c=>(S.affil==="すべて"||affilOf(c)===S.affil)&&(S.gen==="すべて"||c.gen===S.gen)&&(S.elem==="すべて"||c.elem.includes(S.elem))&&(!S.q||c.name.includes(S.q)||statusOf(c).includes(S.q)));}
+function dexGrid(){const l=dexList();return l.length?`<div class="grid">${l.map(charCard).join("")}</div>`:`<p class="note">該当する忍がいません。スライダーを進めるか条件を変えてください。</p>`;}
+function renderDex(){return `<section class="card"><h2>忍名鑑<span class="en">CHARACTER</span></h2>
+<input class="search" id="q" type="text" placeholder="名前・状態で検索" value="${esc(S.q)}" oninput="setQ(this.value)">
+${chipRow("所属",["すべて"].concat(AFFILS),S.affil,"setAffil")}
+${chipRow("世代",["すべて"].concat(GENS),S.gen,"setGen")}
+${chipRow("チャクラ性質",["すべて"].concat(ELEMS),S.elem,"setElem")}
+<p class="note">${volLabel(S.vol)}時点で登場済み ${visible().length}名（未登場の忍は表示されません）</p>
+<div id="dexGrid">${dexGrid()}</div>
+<div class="row" style="margin-top:12px"><button class="btn ghost" onclick="openEdit(null)">＋ キャラクターを追加</button></div></section>`;}
+function radarSVG(list,size){size=size||260;const cx=size/2,cy=size/2,R=size/2-34;const cols=["#C8372D","#0EA5E9","#2E7D32"];
+ const pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/4;return[cx+Math.cos(a)*R*v/5,cy+Math.sin(a)*R*v/5];};
+ let s=`<svg viewBox="0 0 ${size} ${size}" width="100%" role="img" aria-label="能力レーダーチャート">`;
+ for(let g=1;g<=5;g++){s+=`<polygon points="${AXES.map((_,i)=>pt(i,g).join(",")).join(" ")}" fill="none" stroke="var(--line)"/>`;}
+ AXES.forEach((a,i)=>{const p=pt(i,5.7);s+=`<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" font-size="12" fill="var(--muted)">${a}</text>`;});
+ list.forEach((c,ci)=>{if(!c)return;s+=`<polygon points="${c.stats.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="${cols[ci]}33" stroke="${cols[ci]}" stroke-width="2"/>`;});
+ return s+"</svg>";}
+function axisVal(c,ax){if(ax==="戦闘力")return Math.log10(Math.max(1,c.power));return c.stats[AXES.indexOf(ax)];}
+function axisMax(ax){return ax==="戦闘力"?6.3:5;}
+function scatterSVG(){const W=340,H=280,pad=34;const list=visible();let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="散布図">`;
+ for(let g=0;g<=5;g++){const x=pad+(W-pad-10)*g/5,y=H-pad-(H-pad-12)*g/5;s+=`<line x1="${x}" y1="10" x2="${x}" y2="${H-pad}" stroke="var(--line)"/><line x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}" stroke="var(--line)"/>`;}
+ s+=`<text x="${W/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="var(--muted)">${S.axisX}${S.axisX==="戦闘力"?"（log）":""}</text><text x="12" y="${H/2}" font-size="11" fill="var(--muted)" transform="rotate(-90 12 ${H/2})" text-anchor="middle">${S.axisY}${S.axisY==="戦闘力"?"（log）":""}</text>`;
+ for(const c of list){const x=pad+(W-pad-10)*axisVal(c,S.axisX)/axisMax(S.axisX);const y=H-pad-(H-pad-12)*axisVal(c,S.axisY)/axisMax(S.axisY);
+  s+=`<g class="pin" onclick="openChar('${c.id}')"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="transparent"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${esc(c.color)}" stroke="#fff"/><title>${esc(c.name)}</title></g>`;}
+ return s+"</svg>";}
+function setMode(m){S.mode=m;save();render();}
+function setAxis(which,v){if(which==="x")S.axisX=v;else S.axisY=v;render();}
+function setCmp(i,v){S.cmp[i]=v;render();}
+function renderStats(){const list=visible().slice().sort((a,b)=>S.mode==="estimated"?b.power-a.power:total(b)-total(a));
+ const max=S.mode==="estimated"?Math.log10(Math.max(...list.map(c=>c.power),10)):40;
+ const axes=AXES.concat(S.mode==="estimated"?["戦闘力"]:[]);
+ const opts=cur=>axes.map(a=>`<option ${a===cur?"selected":""}>${a}</option>`).join("");
+ const cmpChars=S.cmp.map(id=>visible().find(c=>c.id===id)||null);
+ const sel=(i)=>`<select aria-label="比較キャラ${i+1}" onchange="setCmp(${i},this.value)"><option value="">なし</option>${visible().map(c=>`<option value="${c.id}" ${S.cmp[i]===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select>`;
+ return `<section class="card"><h2>能力統計<span class="en">STATISTICS</span></h2>
+ <div class="chips"><button class="chip" aria-pressed="${S.mode==="official"}" onclick="setMode('official')">公式データブック基準</button><button class="chip" aria-pressed="${S.mode==="estimated"}" onclick="setMode('estimated')">考察値込み（神術・大筒木含む）</button></div>
+ <p class="note">8項目（忍・体・幻・賢・力・速・精・印）は公式データブック準拠の目安、総合戦闘力は考察値です。</p>
+ <h2 style="margin-top:14px">散布図</h2>
+ <div class="row"><label>横軸 <select onchange="setAxis('x',this.value)">${opts(S.axisX)}</select></label><label>縦軸 <select onchange="setAxis('y',this.value)">${opts(S.axisY)}</select></label></div>
+ ${scatterSVG()}<p class="note">ドットをタップすると詳細が開きます。</p></section>
+ <section class="card"><h2>レーダーチャート比較</h2><div class="row">${sel(0)}${sel(1)}${sel(2)}</div>
+ ${radarSVG(cmpChars)}<p class="note">${cmpChars.filter(Boolean).map((c,i)=>`<span class="badge" style="background:${["#FBE3E0","#E0F2FE","#E2EFDA"][i]}">${esc(c.name)} 合計${total(c).toFixed(1)}</span>`).join("")}</p></section>
+ <section class="card"><h2>${S.mode==="estimated"?"総合戦闘力（考察値）":"データブック合計"}ランキング</h2>
+ ${list.slice(0,30).map((c,i)=>{const v=S.mode==="estimated"?Math.log10(c.power):total(c);return `<button class="rank" onclick="openChar('${c.id}')"><span class="rno">${i+1}</span>${avatar(c,34)}<span style="flex:1"><span class="cname" style="font-size:13.5px">${esc(c.name)}</span><span class="cmeta"> ${esc(affilOf(c))}・${esc(statusOf(c))}</span><span class="bar"><i style="width:${Math.round(v/max*100)}%"></i></span></span><b>${S.mode==="estimated"?fmtPower(c.power):total(c).toFixed(1)}</b></button>`;}).join("")}</section>`;}
+function setTree(t){S.tree=t;render();}
+function renderTree(){const cats=Object.keys(TREES);
+ return `<section class="card"><h2>継承ツリー<span class="en">LINEAGE</span></h2>
+ <div class="chips">${cats.map(k=>`<button class="chip" aria-pressed="${S.tree===k}" onclick="setTree('${k}')">${TREES[k].label}</button>`).join("")}</div>
+ ${TREES[S.tree].groups.map(g=>`<h2 style="font-size:13.5px;margin-top:14px">${esc(g.title)}</h2><div class="tree">${g.nodes.map((n,i)=>{const locked=n[1]>S.vol;return `${i?'<div class="tline"></div>':''}<div class="tnode ${locked?"locked":""}"><span class="tdot">${locked?"🔒":i+1}</span><div><div class="cname" style="font-size:13.5px">${locked?"？？？":esc(n[0])}</div><div class="cmeta">${locked?volLabel(n[1])+"で解放":volLabel(n[1])+"時点"}</div></div></div>`;}).join("")}</div>`).join("")}
+ <p class="note">未到達の継承ラインはロック表示になります。</p></section>`;}
+function openEvent(i){S.event=i;render();}
+function renderMap(){const evs=EVENTS.filter(e=>e.vol<=S.vol);const cur=S.event!=null?EVENTS[S.event]:null;
+ const lands=[["土の国・岩隠れ",70,60,210,110,"#D9C7A7"],["雷の国・雲隠れ",500,40,210,100,"#B9D9EA"],["風の国・砂隠れ",60,330,220,150,"#EAD9A8"],["火の国・木ノ葉",300,240,230,190,"#CDE3C0"],["水の国・霧隠れ",560,300,170,150,"#BFE0E8"],["雨隠れ",270,250,90,80,"#C9CED6"]];
+ let s=`<svg viewBox="0 0 760 540" width="100%" role="img" aria-label="忍界マップ">`;
+ for(const L of lands){s+=`<rect x="${L[1]}" y="${L[2]}" width="${L[3]}" height="${L[4]}" rx="42" fill="${L[5]}" stroke="var(--line)"/><text x="${L[1]+L[3]/2}" y="${L[2]+28}" text-anchor="middle" font-size="17" fill="#4A463E">${L[0]}</text>`;}
+ s+=`<text x="660" y="105" text-anchor="middle" font-size="15" fill="#7A4A8C">異空間</text><circle cx="660" cy="130" r="34" fill="none" stroke="#7A4A8C" stroke-dasharray="5 5"/>`;
+ s+=`<text x="470" y="252" text-anchor="middle" font-size="13" fill="#6B675E">終末の谷</text>`;
+ evs.forEach(e=>{const i=EVENTS.indexOf(e);s+=`<g class="pin" onclick="openEvent(${i})"><circle cx="${e.x}" cy="${e.y}" r="17" fill="transparent"/><circle cx="${e.x}" cy="${e.y}" r="8" fill="var(--accent)" stroke="#fff" stroke-width="2"/><text x="${e.x}" y="${e.y+4}" text-anchor="middle" font-size="10" fill="#fff">${e.vol}</text><title>${esc(e.title)}</title></g>`;});
+ s+="</svg>";
+ return `<section class="card"><h2>忍界マップ<span class="en">WORLD MAP</span></h2>${s}
+ <p class="note">五大国と各隠れ里、雨隠れ、終末の谷、異空間の模式図です。ピンは${volLabel(S.vol)}までに発生した事件（数字は通し巻数）。</p>
+ ${cur&&cur.vol<=S.vol?`<div class="card" style="margin:10px 0 0"><h2>${esc(cur.title)}</h2><dl class="kv"><dt>発生</dt><dd>${volLabel(cur.vol)}（通し${cur.vol}）</dd><dt>場所</dt><dd>${esc(cur.place)}</dd><dt>参加キャラ</dt><dd>${esc(cur.chars)}</dd><dt>概要</dt><dd>${esc(cur.desc)}</dd></dl></div>`:`<p class="note">ピンをタップすると事件の詳細が表示されます。</p>`}
+ </section>`;}
+const ELEM_JA={fire:"火",wind:"風",lightning:"雷",earth:"土",water:"水"};
+const ROLE_JA={front:"前衛",tactician:"参謀",medic:"医療",support:"感知・支援",stealth:"隠密"};
+function startDiag(){S.diagStep=0;S.diagAns=[];render();}
+function answerDiag(i){S.diagAns.push(QUESTIONS[S.diagStep].o[i]);S.diagStep++;if(S.diagStep>=QUESTIONS.length)finishDiag();render();}
+function finishDiag(){const ec={},rc={};for(const a of S.diagAns){ec[a[1]]=(ec[a[1]]||0)+1;rc[a[2]]=(rc[a[2]]||0)+1;}
+ const elem=Object.keys(ec).sort((a,b)=>ec[b]-ec[a])[0];const role=Object.keys(rc).sort((a,b)=>rc[b]-rc[a])[0];
+ const rare=(ec.fire>=3&&ec.wind>=3)?"灼遁（血継限界）":(ec.water>=3&&ec.wind>=3)?"氷遁（血継限界）":(ec.earth>=3&&ec.water>=3)?"木遁（血継限界）":null;
+ const pool=visible();const similar=pool.slice().sort((a,b)=>((b.elem.includes(ELEM_JA[elem])?2:0)+(role==="front"?b.stats[1]:role==="tactician"?b.stats[3]:role==="medic"?b.stats[6]:role==="stealth"?b.stats[5]:b.stats[0]))-((a.elem.includes(ELEM_JA[elem])?2:0)+(role==="front"?a.stats[1]:role==="tactician"?a.stats[3]:role==="medic"?a.stats[6]:role==="stealth"?a.stats[5]:a.stats[0])))[0];
+ const buddy=pool.find(c=>c.id!==similar.id&&(similar.rel||[]).includes(c.id))||pool.find(c=>c.id!==similar.id);
+ S.diag={elem:rare||ELEM_JA[elem],role:ROLE_JA[role],similar:similar.id,buddy:buddy?buddy.id:null,vol:S.vol,date:new Date().toISOString().slice(0,10)};save();}
+function renderDiag(){if(S.diagStep<QUESTIONS.length&&S.diagAns.length===S.diagStep&&(S.diagStep>0||S._diagStarted)){const q=QUESTIONS[S.diagStep];
+  return `<section class="card"><h2>忍適性診断<span class="en">DIAGNOSIS</span></h2><p class="note">${S.diagStep+1} / ${QUESTIONS.length}問</p><div class="progress"><i style="width:${S.diagStep/QUESTIONS.length*100}%"></i></div><h2 style="font-size:16px">${esc(q.q)}</h2>${q.o.map((o,i)=>`<button class="qopt" onclick="answerDiag(${i})">${esc(o[0])}</button>`).join("")}</section>`;}
+ let result="";
+ if(S.diag){const sim=byId(S.diag.similar),bud=S.diag.buddy?byId(S.diag.buddy):null;
+  result=`<div class="card" style="margin:12px 0"><h2>診断結果</h2><dl class="kv"><dt>チャクラ性質</dt><dd>${esc(S.diag.elem)}</dd><dt>向いている役割</dt><dd>${esc(S.diag.role)}</dd><dt>最も似ている忍</dt><dd>${sim&&sim.debut<=S.vol?esc(sim.name):"（現在の読了位置では未登場）"}</dd><dt>相性の良いバディ</dt><dd>${bud&&bud.debut<=S.vol?esc(bud.name):"—"}</dd><dt>診断日</dt><dd>${esc(S.diag.date||"")}</dd></dl>
+  ${sim&&sim.debut<=S.vol?`<button class="btn ghost" onclick="openChar('${sim.id}')">似ている忍の詳細を見る</button>`:""}</div>`;}
+ return `<section class="card"><h2>忍適性診断<span class="en">DIAGNOSIS</span></h2>
+ <p class="note">日常の判断基準や行動パターンに関する10問から、チャクラ性質・向いている役割・似ている忍を判定します。結果はこの端末に保存されます。</p>
+ ${result}<button class="btn" onclick="S._diagStarted=true;startDiag()">${S.diag?"もう一度診断する":"診断を始める"}</button></section>`;}
+function renderTab(){return S.tab==="dex"?renderDex():S.tab==="stats"?renderStats():S.tab==="tree"?renderTree():S.tab==="map"?renderMap():renderDiag();}
+function openModal(html){document.getElementById("modal").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" role="dialog" aria-modal="true"><button class="close" aria-label="閉じる" onclick="closeModal()">×</button>${html}</div></div>`;}
+function closeModal(){document.getElementById("modal").innerHTML="";}
+function openChar(id){const c=byId(id);if(!c||c.debut>S.vol)return;const rel=(c.rel||[]).map(byId).filter(r=>r&&r.debut<=S.vol);
+ openModal(`<div class="row">${avatar(c,56)}<div><h2 style="margin:0">${esc(c.name)}</h2><div class="cmeta">${esc(affilOf(c))}・${esc(c.gen)}・初登場 ${volLabel(c.debut)}</div></div></div>
+ <p class="note" style="font-size:13px;color:var(--ink)">${esc(c.desc)}</p>
+ <dl class="kv"><dt>現在の状態</dt><dd>${esc(statusOf(c))}</dd><dt>チャクラ性質</dt><dd>${esc(c.elem.join("・")||"なし")}</dd><dt>総合戦闘力</dt><dd>${fmtPower(c.power)}（考察値）</dd><dt>代表的な術</dt><dd>${jutsuOf(c).map(esc).join("、")||"—"}</dd></dl>
+ ${radarSVG([c],240)}
+ <p class="note">${AXES.map((a,i)=>`${a} ${c.stats[i]}`).join(" / ")}（合計 ${total(c).toFixed(1)}）</p>
+ <h2 style="font-size:13.5px">経歴（${volLabel(S.vol)}まで）</h2>
+ ${c.hist.filter(h=>h[0]<=S.vol).sort((a,b)=>a[0]-b[0]).map(h=>`<div class="rank"><span class="rno" style="width:74px">${volLabel(h[0])}</span><span>${esc(h[1])}・${esc(h[2])}</span></div>`).join("")}
+ ${rel.length?`<h2 style="font-size:13.5px;margin-top:12px">関連キャラ</h2><div class="chips">${rel.map(r=>`<button class="chip" onclick="openChar('${r.id}')">${esc(r.name)}</button>`).join("")}</div>`:""}
+ <div class="row" style="margin-top:10px"><button class="btn ghost" onclick="openEdit('${c.id}')">情報を編集</button></div>`);}
+function openEdit(id){const c=id?byId(id):null;
+ openModal(`<h2>${c?"キャラクター編集":"キャラクター追加"}</h2>
+ <label class="f">名前<input id="eName" type="text" value="${c?esc(c.name):""}"></label>
+ <label class="f">所属<select id="eAffil">${AFFILS.map(a=>`<option ${c&&affilOf(c)===a?"selected":""}>${a}</option>`).join("")}</select></label>
+ <label class="f">世代<select id="eGen">${GENS.map(g=>`<option ${c&&c.gen===g?"selected":""}>${g}</option>`).join("")}</select></label>
+ <label class="f">チャクラ性質（カンマ区切り）<input id="eElem" type="text" value="${c?esc(c.elem.join(",")):""}"></label>
+ <label class="f">初登場（通し巻数）<input id="eDebut" type="number" min="1" max="${maxVol()}" value="${c?c.debut:S.vol}"></label>
+ <label class="f">総合戦闘力（考察値）<input id="ePower" type="number" min="0" value="${c?c.power:1000}"></label>
+ <label class="f">説明<textarea id="eDesc" rows="3">${c?esc(c.desc):""}</textarea></label>
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="saveEdit('${id||""}')">保存する</button><button class="btn ghost" onclick="closeModal()">キャンセル</button></div>
+ <p class="note">編集・追加した情報はこの端末（localStorage）に保存されます。</p>`);}
+function saveEdit(id){const v=k=>document.getElementById(k).value.trim();const name=v("eName");if(!name)return;
+ const data={name,gen:v("eGen"),elem:v("eElem")?v("eElem").split(/[,、]/).map(s=>s.trim()).filter(Boolean):[],debut:Math.max(1,+v("eDebut")||1),power:Math.max(0,+v("ePower")||0),desc:v("eDesc")};
+ if(id&&CHARS.some(c=>c.id===id)){const base=byId(id);data.hist=base.hist.concat([[S.vol,v("eAffil"),statusOf(base)]]);S.custom[id]=Object.assign({},S.custom[id],data);}
+ else if(id){const i=S.added.findIndex(c=>c.id===id);if(i>=0)Object.assign(S.added[i],data,{hist:[[data.debut,v("eAffil"),"カスタムキャラ"]]});}
+ else{S.added.push(Object.assign({id:"custom"+Date.now(),ini:name.slice(0,1),color:"#8A6D3B",stats:[3,3,3,3,3,3,3,3],hist:[[data.debut,v("eAffil"),"カスタムキャラ"]],jutsu:[],rel:[]},data));}
+ save();closeModal();render();}
+function openSettings(){openModal(`<h2>設定</h2>
+ <label class="f">TWO BLUE VORTEX 最大巻数（スライダー上限の拡張）<input id="setTBV" type="number" min="1" max="15" value="${S.settings.maxTBV}"></label>
+ <div class="row"><button class="btn ghost" onclick="saveSettings()">設定を保存</button></div>
+ <h2 style="font-size:13.5px;margin-top:18px">データのバックアップ</h2>
+ <p class="note">読了巻数・診断結果・追加/編集データをJSONで書き出します。</p>
+ <div class="row"><button class="btn" onclick="exportJSON()">JSONエクスポート</button></div>
+ <label class="f">JSONインポート方式<select id="impMode"><option value="merge">マージ（既存を残して統合）</option><option value="overwrite">上書き（置き換え）</option></select></label>
+ <label class="f">ファイルを選択<input id="impFile" type="file" accept="application/json,.json" onchange="importJSON(this)"></label>
+ <h2 style="font-size:13.5px;margin-top:18px">リセット</h2>
+ <div class="row"><button class="btn ghost" onclick="resetData()">保存データをリセット</button></div>`);}
+function saveSettings(){S.settings.maxTBV=Math.max(1,Math.min(15,+document.getElementById("setTBV").value||5));if(S.vol>maxVol())S.vol=maxVol();save();closeModal();render();}
+function exportJSON(){const data={app:"SHINOBI LOG",version:1,vol:S.vol,mode:S.mode,custom:S.custom,added:S.added,diag:S.diag,settings:S.settings};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="shinobi-log.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function importJSON(input){const f=input.files&&input.files[0];if(!f)return;const mode=document.getElementById("impMode").value;
+ f.text().then(t=>{const d=JSON.parse(t);
+  if(mode==="overwrite"){S.vol=d.vol||S.vol;S.custom=d.custom||{};S.added=d.added||[];S.diag=d.diag||null;S.settings=Object.assign({maxTBV:5},d.settings||{});S.mode=d.mode||S.mode;}
+  else{S.custom=Object.assign({},S.custom,d.custom||{});const ids=new Set(S.added.map(c=>c.id));for(const c of(d.added||[]))if(!ids.has(c.id))S.added.push(c);if(d.diag&&!S.diag)S.diag=d.diag;}
+  save();closeModal();render();}).catch(()=>alert("JSONを読み込めませんでした。"));}
+function resetData(){if(!confirm("保存データをリセットしますか？"))return;S.custom={};S.added=[];S.diag=null;save();closeModal();render();}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+</script>
+</body>
+</html>
